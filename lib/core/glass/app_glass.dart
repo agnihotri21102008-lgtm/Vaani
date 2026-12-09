@@ -97,7 +97,7 @@ class AppGlassScopeData {
   bool get isSolid => tier == AppGlassTier.solid || reduceTransparency;
 
   GlassQuality get quality => switch (tier) {
-        AppGlassTier.premium => GlassQuality.premium,
+        AppGlassTier.premium => GlassQuality.standard,
         AppGlassTier.standard => GlassQuality.standard,
         AppGlassTier.solid => GlassQuality.minimal,
       };
@@ -179,9 +179,7 @@ abstract final class AppGlass {
           adaptiveQuality: !scopeData.isSolid,
           adaptiveConfig: GlassAdaptiveScopeConfig(
             minQuality: GlassQuality.minimal,
-            maxQuality: resolvedTier == AppGlassTier.premium
-                ? GlassQuality.premium
-                : GlassQuality.standard,
+            maxQuality: GlassQuality.standard,
             initialQuality: GlassQuality.standard,
             allowStepUp: false,
           ),
@@ -230,6 +228,26 @@ abstract final class AppGlass {
       ),
     );
 
+    final wrappedAppBar = appBar == null
+        ? null
+        : Material(
+            type: MaterialType.transparency,
+            child: DefaultTextStyle(
+              style: VaaniTypography.body(primaryText),
+              child: appBar,
+            ),
+          );
+
+    final wrappedBottomBar = bottomBar == null
+        ? null
+        : Material(
+            type: MaterialType.transparency,
+            child: DefaultTextStyle(
+              style: VaaniTypography.body(primaryText),
+              child: bottomBar,
+            ),
+          );
+
     if (scope.isSolid) {
       return Scaffold(
         backgroundColor: bg,
@@ -249,14 +267,14 @@ abstract final class AppGlass {
             wrappedBody,
           ],
         ),
-        bottomNavigationBar: bottomBar,
+        bottomNavigationBar: wrappedBottomBar,
       );
     }
 
     return GlassScaffold(
       body: wrappedBody,
-      appBar: appBar,
-      bottomBar: bottomBar,
+      appBar: wrappedAppBar,
+      bottomBar: wrappedBottomBar,
       background: background,
       backgroundColor: bg,
       extendBody: extendBody,
@@ -313,8 +331,8 @@ abstract final class AppGlass {
       surfaceStyle: GlassAppBarSurfaceStyle.fullBlur,
       automaticSurfaceVisibility: true,
       surfaceAppearanceExtent: 8.0,
-      backdropBlurSigma: 20.0,
-      backdropTint: VaaniColors.background(brightness).withValues(alpha: 0.84),
+      backdropBlurSigma: 12.0,
+      backdropTint: VaaniColors.background(brightness).withValues(alpha: 0.86),
       bottom: bottom,
     );
   }
@@ -441,8 +459,13 @@ abstract final class AppGlass {
       selectedLabelColor: accent,
       unselectedLabelColor: primaryText.withValues(alpha: 0.72),
       quality: scope.quality,
-      maskingQuality: scope.reduceMotion ? MaskingQuality.off : MaskingQuality.high,
-      bottomAccessory: bottomAccessory,
+      maskingQuality: MaskingQuality.off,
+      bottomAccessory: bottomAccessory == null
+          ? null
+          : Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: bottomAccessory,
+            ),
       bottomAccessoryHeight: bottomAccessoryHeight,
       bottomAccessorySpacing: 8.0,
     );
@@ -497,9 +520,8 @@ abstract final class AppGlass {
         child: content,
       );
     } else {
-      final LiquidShape shape = borderRadius >= VaaniRadii.capsule
-          ? const LiquidOval()
-          : LiquidRoundedSuperellipse(borderRadius: borderRadius);
+      final LiquidShape shape =
+          LiquidRoundedSuperellipse(borderRadius: borderRadius);
       widget = GlassContainer(
         shape: shape,
         quality: scope.quality,
@@ -634,11 +656,11 @@ abstract final class AppGlass {
       );
     }
 
-    return ConstrainedBox(
-      constraints: const BoxConstraints(
-        minWidth: VaaniSpacing.minTouchTarget,
-        minHeight: VaaniSpacing.minTouchTarget,
-      ),
+    final boxSize =
+        size < VaaniSpacing.minTouchTarget ? VaaniSpacing.minTouchTarget : size;
+    return SizedBox(
+      width: boxSize,
+      height: boxSize,
       child: Center(
         child: GlassIconButton(
           icon: Icon(icon, size: iconSize),

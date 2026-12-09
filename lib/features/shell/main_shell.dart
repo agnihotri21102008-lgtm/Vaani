@@ -44,8 +44,7 @@ class _MainShellState extends ConsumerState<MainShell> {
     final secondary = VaaniColors.secondaryText(brightness);
     final accent = VaaniColors.accent(brightness);
     final bg = VaaniColors.background(brightness);
-    final playerState = ref.watch(audioPlayerProvider);
-    final reduceMotion = AppGlass.of(context).reduceMotion;
+    final hasClip = ref.watch(audioPlayerProvider.select((s) => s.hasClip));
 
     final tabs = [
       GenerateScreen(
@@ -60,12 +59,16 @@ class _MainShellState extends ConsumerState<MainShell> {
 
     return AppGlass.scaffold(
       context: context,
-      background: _GradientField(
-        accent: _tabIndex == 0
-            ? accent
-            : (_tabIndex == 1 ? const Color(0xFF0EA5E9) : const Color(0xFF2FBF71)),
-        baseColor: bg,
-        isDark: brightness == Brightness.dark,
+      background: RepaintBoundary(
+        child: _GradientField(
+          accent: _tabIndex == 0
+              ? accent
+              : (_tabIndex == 1
+                  ? const Color(0xFF0EA5E9)
+                  : const Color(0xFF2FBF71)),
+          baseColor: bg,
+          isDark: brightness == Brightness.dark,
+        ),
       ),
       appBar: AppGlass.appBar(
         context: context,
@@ -90,23 +93,19 @@ class _MainShellState extends ConsumerState<MainShell> {
           ),
         ],
       ),
-      body: AnimatedSwitcher(
-        duration: reduceMotion
-            ? const Duration(milliseconds: 120)
-            : const Duration(milliseconds: 220),
-        child: KeyedSubtree(
-          key: ValueKey(_tabIndex),
-          child: tabs[_tabIndex],
-        ),
+      body: IndexedStack(
+        index: _tabIndex,
+        children: [
+          for (final tab in tabs) RepaintBoundary(child: tab),
+        ],
       ),
       bottomBar: AppGlass.tabBar(
         context: context,
         selectedIndex: _tabIndex,
         onTabSelected: (index) => setState(() => _tabIndex = index),
-        bottomAccessoryHeight: playerState.hasClip ? 58 : null,
-        bottomAccessory: playerState.hasClip
+        bottomAccessoryHeight: hasClip ? 64 : null,
+        bottomAccessory: hasClip
             ? _MiniPlayerPill(
-                playerState: playerState,
                 primary: primary,
                 secondary: secondary,
                 onExpand: _openPlayerSheet,
@@ -172,41 +171,42 @@ class _GradientField extends StatelessWidget {
   }
 }
 
-class _MiniPlayerPill extends StatelessWidget {
+class _MiniPlayerPill extends ConsumerWidget {
   const _MiniPlayerPill({
-    required this.playerState,
     required this.primary,
     required this.secondary,
     required this.onExpand,
     required this.onTogglePlay,
   });
 
-  final VaaniPlayerState playerState;
   final Color primary;
   final Color secondary;
   final VoidCallback onExpand;
   final VoidCallback onTogglePlay;
 
   @override
-  Widget build(BuildContext context) {
-    final clip = playerState.activeClip!;
+  Widget build(BuildContext context, WidgetRef ref) {
+    final clip = ref.watch(audioPlayerProvider.select((s) => s.activeClip));
+    if (clip == null) return const SizedBox.shrink();
+    final isPlaying = ref.watch(audioPlayerProvider.select((s) => s.isPlaying));
     final clipAccent = Color(clip.accentColorHex);
 
     return AppGlass.pill(
       context: context,
       onTap: onExpand,
+      borderRadius: 28,
       semanticLabel: 'Mini player: ${clip.title}. Tap to expand player.',
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       child: Row(
         children: [
           Container(
-            width: 36,
-            height: 36,
+            width: 40,
+            height: 40,
             decoration: BoxDecoration(
               color: clipAccent.withValues(alpha: 0.18),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(14),
             ),
-            child: Icon(LucideIcons.audioLines, color: clipAccent, size: 18),
+            child: Icon(LucideIcons.audioLines, color: clipAccent, size: 19),
           ),
           const SizedBox(width: 10),
           Expanded(
@@ -231,11 +231,11 @@ class _MiniPlayerPill extends StatelessWidget {
           ),
           Semantics(
             button: true,
-            label: playerState.isPlaying ? 'Pause' : 'Play',
+            label: isPlaying ? 'Pause' : 'Play',
             child: IconButton(
               onPressed: onTogglePlay,
               icon: Icon(
-                playerState.isPlaying ? LucideIcons.pause : LucideIcons.play,
+                isPlaying ? LucideIcons.pause : LucideIcons.play,
                 color: primary,
                 size: 20,
               ),

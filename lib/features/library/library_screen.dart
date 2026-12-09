@@ -42,7 +42,10 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     final errorColor = VaaniColors.error(brightness);
 
     final clipsAsync = ref.watch(clipsStreamProvider(_query));
-    final playerState = ref.watch(audioPlayerProvider);
+    final hasClip = ref.watch(audioPlayerProvider.select((s) => s.hasClip));
+    final activeClipId =
+        ref.watch(audioPlayerProvider.select((s) => s.activeClip?.id));
+    final isPlaying = ref.watch(audioPlayerProvider.select((s) => s.isPlaying));
 
     final topInset = MediaQuery.paddingOf(context).top + 64;
 
@@ -114,14 +117,14 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                     VaaniSpacing.pageMargin,
                     VaaniSpacing.xs,
                     VaaniSpacing.pageMargin,
-                    playerState.hasClip ? 190 : 120,
+                    hasClip ? 190 : 120,
                   ),
                   itemCount: clips.length,
                   separatorBuilder: (_, _) =>
                       const SizedBox(height: VaaniSpacing.xs),
                   itemBuilder: (context, index) {
                     final clip = clips[index];
-                    final isCurrent = playerState.activeClip?.id == clip.id;
+                    final isCurrent = activeClipId == clip.id;
                     final clipAccent = Color(clip.accentColorHex);
 
                     return AppGlass.listTile(
@@ -140,7 +143,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                           borderRadius: BorderRadius.circular(14),
                         ),
                         child: Icon(
-                          isCurrent && playerState.isPlaying
+                          isCurrent && isPlaying
                               ? LucideIcons.volume2
                               : LucideIcons.play,
                           color: clipAccent,

@@ -56,16 +56,29 @@ class _GenerateScreenState extends ConsumerState<GenerateScreen> {
     final accent = VaaniColors.accent(brightness);
     final errorColor = VaaniColors.error(brightness);
 
-    final genState = ref.watch(generationProvider);
+    final hasClip = ref.watch(audioPlayerProvider.select((s) => s.hasClip));
+    final activeClipId =
+        ref.watch(audioPlayerProvider.select((s) => s.activeClip?.id));
+    final isPlaying = ref.watch(audioPlayerProvider.select((s) => s.isPlaying));
+    final isGenerating =
+        ref.watch(generationProvider.select((s) => s.isGenerating));
+    final genProgress =
+        ref.watch(generationProvider.select((s) => s.progress));
+    final chunksCompleted =
+        ref.watch(generationProvider.select((s) => s.chunksCompleted));
+    final totalChunks =
+        ref.watch(generationProvider.select((s) => s.totalChunks));
+    final errorMessage =
+        ref.watch(generationProvider.select((s) => s.errorMessage));
+    final lastClip = ref.watch(generationProvider.select((s) => s.lastClip));
     final prefs = ref.watch(preferencesProvider);
-    final playerState = ref.watch(audioPlayerProvider);
     final installedAsync = ref.watch(installedVoicesStreamProvider);
 
     // Sync controller when Regenerate loads text from Library.
-    ref.listen<GenerationState>(generationProvider, (prev, next) {
-      if (next.text != _textController.text) {
+    ref.listen<String>(generationProvider.select((s) => s.text), (prev, next) {
+      if (next != _textController.text) {
         _textController.value = TextEditingValue(
-          text: next.text,
+          text: next,
           selection: TextSelection.collapsed(offset: next.text.length),
         );
       }
@@ -81,9 +94,7 @@ class _GenerateScreenState extends ConsumerState<GenerateScreen> {
     }
     activeVoice ??= installedVoices.isNotEmpty ? installedVoices.first : null;
 
-    final hasText = genState.text.trim().isNotEmpty;
-    final hasClipLoaded = genState.lastClip != null &&
-        playerState.activeClip?.id == genState.lastClip?.id;
+    final hasClipLoaded = lastClip != null && activeClipId == lastClip.id;
 
     final topInset = MediaQuery.paddingOf(context).top + 64;
 
@@ -92,7 +103,7 @@ class _GenerateScreenState extends ConsumerState<GenerateScreen> {
           VaaniSpacing.pageMargin,
           topInset,
           VaaniSpacing.pageMargin,
-          playerState.hasClip ? 190 : 120,
+          hasClip ? 190 : 120,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -129,45 +140,50 @@ class _GenerateScreenState extends ConsumerState<GenerateScreen> {
                     margin: const EdgeInsets.symmetric(vertical: 8),
                     color: VaaniColors.divider(brightness),
                   ),
-                  Row(
-                    children: [
-                      Text(
-                        '${genState.text.length} / 20,000',
-                        style: VaaniTypography.caption(
-                          genState.text.length >= 19500
-                              ? errorColor
-                              : secondary,
-                        ),
-                      ),
-                      const Spacer(),
-                      _CardTextAction(
-                        icon: LucideIcons.clipboardPaste,
-                        label: 'Paste',
-                        onTap: () async {
-                          final data =
-                              await Clipboard.getData(Clipboard.kTextPlain);
-                          final pasted = data?.text;
-                          if (pasted != null && pasted.isNotEmpty) {
-                            unawaited(VaaniHaptics.light());
-                            final combined = '${_textController.text}$pasted';
-                            ref
-                                .read(generationProvider.notifier)
-                                .setText(combined);
-                          }
-                        },
-                      ),
-                      if (hasText) ...[
-                        const SizedBox(width: VaaniSpacing.xs),
-                        _CardTextAction(
-                          icon: LucideIcons.x,
-                          label: 'Clear',
-                          onTap: () {
-                            VaaniHaptics.light();
-                            ref.read(generationProvider.notifier).setText('');
-                          },
-                        ),
-                      ],
-                    ],
+                  ValueListenableBuilder<TextEditingValue>(
+                    valueListenable: _textController,
+                    builder: (context, value, _) {
+                      final count = value.text.length;
+                      final hasText = value.text.trim().isNotEmpty;
+                      return Row(
+                        children: [
+                          Text(
+                            '$count / 20,000',
+                            style: VaaniTypography.caption(
+                              count >= 19500 ? errorColor : secondary,
+                            ),
+                          ),
+                          const Spacer(),
+                          _CardTextAction(
+                            icon: LucideIcons.clipboardPaste,
+                            label: 'Paste',
+                            onTap: () async {
+                              final data =
+                                  await Clipboard.getData(Clipboard.kTextPlain);
+                              final pasted = data?.text;
+                              if (pasted != null && pasted.isNotEmpty) {
+                                unawaited(VaaniHaptics.light());
+                                final combined = '${_textController.text}$pasted';
+                                ref
+                                    .read(generationProvider.notifier)
+                                    .setText(combined);
+                              }
+                            },
+                          ),
+                          if (hasText) ...[
+                            const SizedBox(width: VaaniSpacing.xs),
+                            _CardTextAction(
+                              icon: LucideIcons.x,
+                              label: 'Clear',
+                              onTap: () {
+                                VaaniHaptics.light();
+                                ref.read(generationProvider.notifier).setText('');
+                              },
+                            ),
+                          ],
+                        ],
+                      );
+                    },
                   ),
                 ],
               ),
@@ -224,10 +240,9 @@ class _GenerateScreenState extends ConsumerState<GenerateScreen> {
 
             const SizedBox(height: VaaniSpacing.md),
 
-            // Glass speed slider 0.5x – 2.0x with magnetic detent at 1.0x (PRD §4.3)
-            AppGlass.pill(
+            // Speed slider 0.5x – 2.0x inside opaque card (avoids nested glass shader)
+            AppGlass.card(
               context: context,
-              borderRadius: VaaniRadii.card,
               padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
               child: Column(
                 children: [
@@ -283,8 +298,11 @@ class _GenerateScreenState extends ConsumerState<GenerateScreen> {
                   : const Duration(milliseconds: 280),
               child: _buildPrimaryControl(
                 context: context,
-                genState: genState,
-                playerState: playerState,
+                isGenerating: isGenerating,
+                genProgress: genProgress,
+                chunksCompleted: chunksCompleted,
+                totalChunks: totalChunks,
+                isPlaying: isPlaying,
                 hasClipLoaded: hasClipLoaded,
                 accent: accent,
                 primary: primary,
@@ -292,7 +310,7 @@ class _GenerateScreenState extends ConsumerState<GenerateScreen> {
               ),
             ),
 
-            if (genState.errorMessage != null) ...[
+            if (errorMessage != null) ...[
               const SizedBox(height: VaaniSpacing.sm),
               AppGlass.card(
                 context: context,
@@ -304,7 +322,7 @@ class _GenerateScreenState extends ConsumerState<GenerateScreen> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        genState.errorMessage!,
+                        errorMessage,
                         style: VaaniTypography.callout(errorColor),
                       ),
                     ),
@@ -314,11 +332,10 @@ class _GenerateScreenState extends ConsumerState<GenerateScreen> {
             ],
 
             // Result row: waveform, duration, and Share button morphing into Save as WAV / Share
-            if (genState.lastClip != null) ...[
+            if (lastClip != null) ...[
               const SizedBox(height: VaaniSpacing.md),
               _ResultRow(
-                clip: genState.lastClip!,
-                playerState: playerState,
+                clip: lastClip,
                 onOpenPlayer: widget.onOpenPlayerSheet,
               ),
             ],
@@ -329,25 +346,29 @@ class _GenerateScreenState extends ConsumerState<GenerateScreen> {
 
   Widget _buildPrimaryControl({
     required BuildContext context,
-    required GenerationState genState,
-    required VaaniPlayerState playerState,
+    required bool isGenerating,
+    required double genProgress,
+    required int chunksCompleted,
+    required int totalChunks,
+    required bool isPlaying,
     required bool hasClipLoaded,
     required Color accent,
     required Color primary,
     required Color secondary,
   }) {
-    if (genState.isGenerating) {
+    if (isGenerating) {
       return AppGlass.pill(
         key: const ValueKey('generating'),
         context: context,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        borderRadius: VaaniRadii.card,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         child: Row(
           children: [
             SizedBox(
               width: 34,
               height: 34,
               child: CircularProgressIndicator(
-                value: genState.progress > 0 ? genState.progress : null,
+                value: genProgress > 0 ? genProgress : null,
                 strokeWidth: 3.2,
                 color: accent,
               ),
@@ -358,8 +379,8 @@ class _GenerateScreenState extends ConsumerState<GenerateScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    genState.totalChunks > 1
-                        ? 'Speaking chunk ${genState.chunksCompleted} of ${genState.totalChunks}…'
+                    totalChunks > 1
+                        ? 'Speaking chunk $chunksCompleted of $totalChunks…'
                         : 'Synthesising speech…',
                     style: VaaniTypography.calloutMedium(primary),
                   ),
@@ -408,15 +429,13 @@ class _GenerateScreenState extends ConsumerState<GenerateScreen> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Icon(
-                    playerState.isPlaying
-                        ? LucideIcons.pause
-                        : LucideIcons.play,
+                    isPlaying ? LucideIcons.pause : LucideIcons.play,
                     color: Colors.white,
                     size: 20,
                   ),
                   const SizedBox(width: 8),
                   Text(
-                    playerState.isPlaying ? 'Pause' : 'Play Clip',
+                    isPlaying ? 'Pause' : 'Play Clip',
                     style: VaaniTypography.headline(Colors.white),
                   ),
                 ],
@@ -512,16 +531,15 @@ class _CardTextAction extends StatelessWidget {
 class _ResultRow extends ConsumerWidget {
   const _ResultRow({
     required this.clip,
-    required this.playerState,
     required this.onOpenPlayer,
   });
 
   final ClipsTableData clip;
-  final VaaniPlayerState playerState;
   final VoidCallback onOpenPlayer;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final playerState = ref.watch(audioPlayerProvider);
     final brightness = Theme.of(context).brightness;
     final primary = VaaniColors.primaryText(brightness);
     final secondary = VaaniColors.secondaryText(brightness);

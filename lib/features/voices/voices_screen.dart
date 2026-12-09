@@ -39,7 +39,7 @@ class _VoicesScreenState extends ConsumerState<VoicesScreen> {
     final accent = VaaniColors.accent(brightness);
     final voicesAsync = ref.watch(voicesStreamProvider);
     final prefs = ref.watch(preferencesProvider);
-    final playerState = ref.watch(audioPlayerProvider);
+    final hasClip = ref.watch(audioPlayerProvider.select((s) => s.hasClip));
 
     final topInset = MediaQuery.paddingOf(context).top + 64;
 
@@ -181,7 +181,7 @@ class _VoicesScreenState extends ConsumerState<VoicesScreen> {
                     VaaniSpacing.pageMargin,
                     VaaniSpacing.xs,
                     VaaniSpacing.pageMargin,
-                    playerState.hasClip ? 190 : 120,
+                    hasClip ? 190 : 120,
                   ),
                   sliver: SliverList.separated(
                     itemCount: filtered.length,
