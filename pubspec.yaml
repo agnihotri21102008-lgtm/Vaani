@@ -1,0 +1,70 @@
+name: vaani
+description: "Vaani — Free, fully offline text-to-speech app with iOS 26 Liquid Glass design."
+publish_to: "none"
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.10.0 <4.0.0"
+  flutter: ">=3.41.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  cupertino_icons: 2.0.0
+  lucide_icons_flutter: 4.0.5
+
+  # TTS & Phonemization
+  sherpa_onnx: 2.0.3
+  piper_phonemize: 1.6.1
+  ffi: 2.2.0
+
+  # Liquid Glass UI
+  liquid_glass_widgets: 1.26.1
+
+  # State Management
+  flutter_riverpod: 3.5.0
+
+  # Local Database
+  drift: 2.35.4
+  drift_flutter: 0.3.1
+
+  # Networking & Storage
+  dio: 5.11.1
+  crypto: 3.0.8
+  archive: 4.7.1
+  connectivity_plus: 7.3.2
+  path_provider: 2.1.6
+  path: 1.9.1
+  shared_preferences: 2.5.6
+
+  # Audio & Export
+  just_audio: 0.10.6
+  share_plus: 13.3.1
+  file_selector: 1.1.0
+
+  # App Info & Links
+  package_info_plus: 10.2.2
+  url_launcher: 6.3.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: 6.0.0
+  drift_dev: 2.35.3
+  build_runner: 2.17.1
+
+flutter:
+  uses-material-design: true
+  fonts:
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Inter-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Inter-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Inter-Bold.ttf
+          weight: 700
