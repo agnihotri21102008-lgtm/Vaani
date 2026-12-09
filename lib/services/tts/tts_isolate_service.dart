@@ -415,7 +415,7 @@ class TtsIsolateService {
           final audio = tts.generateWithConfig(
             text: '',
             config: genConfig,
-            onProgress: (Float32List _, double __) {
+            onProgress: (Float32List _, double _) {
               return cancelPtr.value == 1 ? 0 : 1;
             },
           );

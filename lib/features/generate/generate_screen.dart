@@ -1,4 +1,6 @@
-import 'package:flutter/material.dart';
+import 'dart:async';
+
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -142,7 +144,7 @@ class _GenerateScreenState extends ConsumerState<GenerateScreen> {
                               await Clipboard.getData(Clipboard.kTextPlain);
                           final pasted = data?.text;
                           if (pasted != null && pasted.isNotEmpty) {
-                            VaaniHaptics.light();
+                            unawaited(VaaniHaptics.light());
                             final combined = '${_textController.text}$pasted';
                             ref
                                 .read(generationProvider.notifier)
@@ -187,10 +189,12 @@ class _GenerateScreenState extends ConsumerState<GenerateScreen> {
                   semanticLabel: 'Change voice',
                   onTap: () {
                     VaaniHaptics.light();
-                    AppGlass.showSheet<void>(
-                      context: context,
-                      builder: (_) => VoicePickerSheet(
-                        onBrowseVoices: widget.onSwitchToVoicesTab,
+                    unawaited(
+                      AppGlass.showSheet<void>(
+                        context: context,
+                        builder: (_) => VoicePickerSheet(
+                          onBrowseVoices: widget.onSwitchToVoicesTab,
+                        ),
                       ),
                     );
                   },

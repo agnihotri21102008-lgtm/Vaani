@@ -319,8 +319,9 @@ class VoiceDownloadService {
   }) _extractTarBz2(String archivePath, String targetDir) {
     final bz2Stream = InputFileStream(archivePath);
     try {
-      final tarBytes = BZip2Decoder().decodeBuffer(bz2Stream);
-      final archive = TarDecoder().decodeBytes(tarBytes);
+      final outStream = OutputMemoryStream();
+      BZip2Decoder().decodeStream(bz2Stream, outStream);
+      final archive = TarDecoder().decodeBytes(outStream.getBytes());
 
       String? modelPath;
       String? tokensPath;

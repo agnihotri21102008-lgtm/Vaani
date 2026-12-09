@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 /// Design tokens implementing the Vaani iOS 26 Liquid Glass specification (PRD §4.4).
@@ -166,7 +166,6 @@ abstract final class VaaniHaptics {
 
 /// Material ThemeData builder using Vaani tokens and Inter font.
 ThemeData buildVaaniMaterialTheme(Brightness brightness) {
-  final isDark = brightness == Brightness.dark;
   final bg = VaaniColors.background(brightness);
   final card = VaaniColors.card(brightness);
   final primary = VaaniColors.primaryText(brightness);

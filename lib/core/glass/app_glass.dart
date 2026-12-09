@@ -1,5 +1,4 @@
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 import '../theme/vaani_tokens.dart';
@@ -238,7 +237,7 @@ abstract final class AppGlass {
         body: Stack(
           fit: StackFit.expand,
           children: [
-            if (background != null) background,
+            ?background,
             body,
           ],
         ),
@@ -429,6 +428,7 @@ abstract final class AppGlass {
 
   /// Floating glass capsule or superellipse pill (e.g. mini-player, voice chip).
   static Widget pill({
+    Key? key,
     required BuildContext context,
     required Widget child,
     EdgeInsetsGeometry padding = const EdgeInsets.symmetric(
@@ -494,11 +494,12 @@ abstract final class AppGlass {
         child: widget,
       );
     }
-    return widget;
+    return key != null ? KeyedSubtree(key: key, child: widget) : widget;
   }
 
   /// Capsule action button; accent-tinted when [prominent] is true.
   static Widget button({
+    Key? key,
     required BuildContext context,
     required VoidCallback? onTap,
     required Widget child,
@@ -571,7 +572,7 @@ abstract final class AppGlass {
         child: inner,
       );
     }
-    return inner;
+    return key != null ? KeyedSubtree(key: key, child: inner) : inner;
   }
 
   /// Circular 48dp glass icon button for top bars & compact controls.
@@ -687,17 +688,39 @@ abstract final class AppGlass {
       );
     }
 
-    return GlassChip(
-      label: label,
-      icon: icon != null ? Icon(icon, size: 18) : null,
-      iconColor: iconColor ?? VaaniColors.accent(brightness),
-      labelStyle: VaaniTypography.calloutMedium(fg),
-      onTap: onTap,
+    return GlassButton.custom(
+      onTap: onTap ?? () {},
+      enabled: onTap != null,
+      height: 44,
+      shape: const LiquidRoundedSuperellipse(borderRadius: VaaniRadii.chip),
+      style: GlassButtonStyle.filled,
       quality: scope.quality,
-      semanticLabel: semanticLabel ?? label,
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       stretch: scope.reduceMotion ? 0.0 : 0.3,
       interactionScale: scope.reduceMotion ? 1.0 : 0.97,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (icon != null) ...[
+              Icon(
+                icon,
+                size: 18,
+                color: iconColor ?? VaaniColors.accent(brightness),
+              ),
+              const SizedBox(width: 8),
+            ],
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: VaaniTypography.calloutMedium(fg),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -808,7 +831,7 @@ abstract final class AppGlass {
       segments: [
         for (final s in segments)
           GlassSegment(
-            title: s.label,
+            label: s.label,
             semanticLabel: s.semanticLabel,
           ),
       ],
@@ -920,7 +943,7 @@ abstract final class AppGlass {
       semanticLabel: semanticLabel,
       quality: scope.quality,
       morphSpeed:
-          scope.reduceMotion ? MorphSpeed.instant : MorphSpeed.quick,
+          scope.reduceMotion ? MorphSpeed.instant : MorphSpeed.fast,
       stretch: scope.reduceMotion ? 0.0 : 0.35,
       items: [
         for (final item in items)
@@ -1085,37 +1108,40 @@ abstract final class AppGlass {
       );
     }
 
-    return GlassListTile.standalone(
-      leading: leading,
-      title: title,
-      subtitle: subtitle,
-      trailing: trailing,
-      onTap: onTap,
+    return GlassContainer.card(
       surfaceStyle: GlassSurfaceStyle.solid,
-      backgroundColor: VaaniColors.card(brightness),
+      padding: EdgeInsets.zero,
+      color: VaaniColors.card(brightness),
       shape: const LiquidRoundedSuperellipse(borderRadius: VaaniRadii.card),
-      trailingSwipeActions: [
-        for (final a in trailingSwipeActions)
-          GlassSwipeAction(
-            icon: Icon(a.icon, color: Colors.white),
-            label: Text(a.label),
-            backgroundColor: a.backgroundColor,
-            isDestructive: a.isDestructive,
-            onTap: a.onTap,
-          ),
-      ],
-      contextMenuActions: [
-        for (final m in contextMenuActions)
-          GlassMenuItem(
-            title: m.title,
-            subtitle: m.subtitle,
-            icon: m.icon != null ? Icon(m.icon, size: 18) : null,
-            isDestructive: m.isDestructive,
-            isSelected: m.isSelected,
-            onTap: m.onTap,
-          ),
-      ],
-      contextMenuQuality: scope.quality,
+      child: GlassListTile(
+        leading: leading,
+        title: title,
+        subtitle: subtitle,
+        trailing: trailing,
+        onTap: onTap,
+        trailingSwipeActions: [
+          for (final a in trailingSwipeActions)
+            GlassSwipeAction(
+              icon: Icon(a.icon, color: Colors.white),
+              label: Text(a.label),
+              backgroundColor: a.backgroundColor,
+              isDestructive: a.isDestructive,
+              onTap: a.onTap,
+            ),
+        ],
+        contextMenuActions: [
+          for (final m in contextMenuActions)
+            GlassMenuItem(
+              title: m.title,
+              subtitle: m.subtitle,
+              icon: m.icon != null ? Icon(m.icon, size: 18) : null,
+              isDestructive: m.isDestructive,
+              isSelected: m.isSelected,
+              onTap: m.onTap,
+            ),
+        ],
+        contextMenuQuality: scope.quality,
+      ),
     );
   }
 
@@ -1168,7 +1194,7 @@ abstract final class AppGlass {
       halfSize: halfSize,
       fullSize: fullSize,
       initialState: startFull ? GlassSheetState.full : GlassSheetState.half,
-      detents: {GlassSheetDetent.half, GlassSheetDetent.full},
+      detents: {GlassSheetDetent.medium, GlassSheetDetent.large},
       topBorderRadius: VaaniRadii.sheetTop,
       fullTopBorderRadius: VaaniRadii.sheetTop,
       quality: scope.quality,

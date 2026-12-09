@@ -1,4 +1,6 @@
-import 'package:flutter/material.dart';
+import 'dart:async';
+
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -337,7 +339,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             onTap: selectedVoice == null
                 ? null
                 : () async {
-                    VaaniHaptics.light();
+                    unawaited(VaaniHaptics.light());
                     await ref
                         .read(preferencesProvider.notifier)
                         .setDefaultVoiceId(selectedVoice.id);
@@ -351,10 +353,12 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     if (updated?.downloadState ==
                             VoiceDownloadStatus.installed.name &&
                         mounted) {
-                      _pageController.animateToPage(
-                        2,
-                        duration: const Duration(milliseconds: 300),
-                        curve: Curves.easeOutCubic,
+                      unawaited(
+                        _pageController.animateToPage(
+                          2,
+                          duration: const Duration(milliseconds: 300),
+                          curve: Curves.easeOutCubic,
+                        ),
                       );
                     }
                   },
