@@ -138,8 +138,9 @@ class _MainShellState extends ConsumerState<MainShell> {
   }
 }
 
-/// Soft low-contrast gradient field behind Generate & active views so Liquid
-/// Glass chrome has colour to refract (PRD §4.1 Principle 2).
+/// Soft low-contrast opaque gradient field behind Generate & active views so
+/// Liquid Glass chrome has subtle colour to refract with high text legibility
+/// in both Light and Dark mode (PRD §4.1 Principle 2).
 class _GradientField extends StatelessWidget {
   const _GradientField({
     required this.accent,
@@ -153,16 +154,18 @@ class _GradientField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    final topTint = Color.lerp(
+      baseColor,
+      accent,
+      isDark ? 0.22 : 0.14,
+    )!;
+    return DecoratedBox(
       decoration: BoxDecoration(
         color: baseColor,
         gradient: RadialGradient(
-          center: const Alignment(-0.4, -0.65),
+          center: const Alignment(-0.35, -0.75),
           radius: 1.25,
-          colors: [
-            accent.withValues(alpha: isDark ? 0.18 : 0.11),
-            baseColor,
-          ],
+          colors: [topTint, baseColor],
         ),
       ),
     );

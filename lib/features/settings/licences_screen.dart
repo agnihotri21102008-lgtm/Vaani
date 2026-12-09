@@ -33,12 +33,10 @@ class LicencesScreen extends StatelessWidget {
           onPressed: () => Navigator.of(context).pop(),
         ),
       ),
-      body: SafeArea(
-        bottom: false,
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(
+      body: ListView(
+          padding: EdgeInsets.fromLTRB(
             VaaniSpacing.pageMargin,
-            76,
+            MediaQuery.paddingOf(context).top + 64,
             VaaniSpacing.pageMargin,
             VaaniSpacing.xl,
           ),
@@ -157,7 +155,6 @@ class LicencesScreen extends StatelessWidget {
               ],
             ),
           ],
-        ),
       ),
     );
   }

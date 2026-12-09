@@ -31,9 +31,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   String _selectedVoiceId = VoiceCatalog.defaultVoiceId;
 
   static const _starterIds = [
-    'en_US-lessac-medium-fp16',
-    'en_US-amy-medium-fp16',
-    'hi_IN-rohan-medium-fp16',
+    'en_US-lessac-medium-int8',
+    'en_US-amy-medium-int8',
+    'hi_IN-rohan-medium-int8',
   ];
 
   @override

@@ -36,6 +36,26 @@ class VoiceRepository {
     final downloadsDir = Directory('${supportDir.path}/voice_downloads');
 
     await _db.transaction(() async {
+      // Remove legacy -fp16 catalog rows (broken tensor(float16) ONNX cast).
+      final allExisting = await _db.select(_db.voicesTable).get();
+      final validIds = VoiceCatalog.entries.map((e) => e.id).toSet();
+      for (final old in allExisting) {
+        if (!validIds.contains(old.id)) {
+          if (old.installDir != null) {
+            final d = Directory(old.installDir!);
+            if (await d.exists()) {
+              await d.delete(recursive: true);
+            }
+          }
+          final oldPart = File('${downloadsDir.path}/${old.id}.tar.bz2.part');
+          if (await oldPart.exists()) {
+            await oldPart.delete();
+          }
+          await (_db.delete(_db.voicesTable)..where((t) => t.id.equals(old.id)))
+              .go();
+        }
+      }
+
       for (final entry in VoiceCatalog.entries) {
         final existing = await (_db.select(_db.voicesTable)
               ..where((t) => t.id.equals(entry.id)))

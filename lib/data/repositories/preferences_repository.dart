@@ -60,11 +60,17 @@ class PreferencesController extends Notifier<AppPreferences> {
   @override
   AppPreferences build() {
     _prefs = ref.watch(sharedPreferencesProvider);
+    var savedVoice =
+        _prefs.getString(_kDefaultVoice) ?? VoiceCatalog.defaultVoiceId;
+    if (savedVoice.endsWith('-fp16')) {
+      savedVoice = '${savedVoice.substring(0, savedVoice.length - 5)}-int8';
+      unawaited(_prefs.setString(_kDefaultVoice, savedVoice));
+    }
+
     return AppPreferences(
       themeMode: _parseTheme(_prefs.getString(_kThemeMode)),
       glassEffectMode: _parseGlass(_prefs.getString(_kGlassMode)),
-      defaultVoiceId:
-          _prefs.getString(_kDefaultVoice) ?? VoiceCatalog.defaultVoiceId,
+      defaultVoiceId: savedVoice,
       wifiOnlyDownloads: _prefs.getBool(_kWifiOnly) ?? false,
       onboardingCompleted: _prefs.getBool(_kOnboardingDone) ?? false,
       defaultSpeed: _prefs.getDouble(_kDefaultSpeed) ?? 1.0,

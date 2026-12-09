@@ -182,12 +182,11 @@ abstract final class AppGlass {
             maxQuality: resolvedTier == AppGlassTier.premium
                 ? GlassQuality.premium
                 : GlassQuality.standard,
-            initialQuality: resolvedTier == AppGlassTier.premium
-                ? GlassQuality.premium
-                : GlassQuality.standard,
+            initialQuality: GlassQuality.standard,
+            allowStepUp: false,
           ),
           brightnessResolver: Theme.maybeBrightnessOf,
-          theme: GlassThemeData.ios26(
+          theme: GlassThemeData.ios27(
             brightness: brightness,
           ),
           child: GlassAccessibilityScope(
@@ -222,6 +221,15 @@ abstract final class AppGlass {
     final brightness = Theme.of(context).brightness;
     final bg = backgroundColor ?? VaaniColors.background(brightness);
 
+    final primaryText = VaaniColors.primaryText(brightness);
+    final wrappedBody = Material(
+      type: MaterialType.transparency,
+      child: DefaultTextStyle(
+        style: VaaniTypography.body(primaryText),
+        child: body,
+      ),
+    );
+
     if (scope.isSolid) {
       return Scaffold(
         backgroundColor: bg,
@@ -238,7 +246,7 @@ abstract final class AppGlass {
           fit: StackFit.expand,
           children: [
             ?background,
-            body,
+            wrappedBody,
           ],
         ),
         bottomNavigationBar: bottomBar,
@@ -246,7 +254,7 @@ abstract final class AppGlass {
     }
 
     return GlassScaffold(
-      body: body,
+      body: wrappedBody,
       appBar: appBar,
       bottomBar: bottomBar,
       background: background,
@@ -255,8 +263,8 @@ abstract final class AppGlass {
       appBarHeight: appBarHeight,
       bottomBarHeight: bottomBarHeight,
       resizeToAvoidBottomInset: resizeToAvoidBottomInset,
-      edgeFade: true,
-      contentAwareBrightness: true,
+      edgeFade: false,
+      contentAwareBrightness: false,
     );
   }
 
@@ -267,14 +275,22 @@ abstract final class AppGlass {
     Widget? leading,
     List<Widget>? actions,
     bool centerTitle = false,
-    double toolbarHeight = 48.0,
+    double toolbarHeight = 52.0,
     PreferredSizeWidget? bottom,
   }) {
     final scope = of(context);
     final brightness = Theme.of(context).brightness;
+    final primaryText = VaaniColors.primaryText(brightness);
+    final styledTitle = title == null
+        ? null
+        : DefaultTextStyle(
+            style: VaaniTypography.title(primaryText),
+            child: title,
+          );
+
     if (scope.isSolid) {
       return AppBar(
-        title: title,
+        title: styledTitle,
         leading: leading,
         actions: actions,
         centerTitle: centerTitle,
@@ -288,11 +304,17 @@ abstract final class AppGlass {
     }
 
     return GlassAppBar(
-      title: title,
+      title: styledTitle,
       leading: leading,
       actions: actions,
       centerTitle: centerTitle,
       toolbarHeight: toolbarHeight,
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      surfaceStyle: GlassAppBarSurfaceStyle.fullBlur,
+      automaticSurfaceVisibility: true,
+      surfaceAppearanceExtent: 8.0,
+      backdropBlurSigma: 20.0,
+      backdropTint: VaaniColors.background(brightness).withValues(alpha: 0.84),
       bottom: bottom,
     );
   }
@@ -841,10 +863,16 @@ abstract final class AppGlass {
         onSegmentSelected(idx);
       },
       height: 42,
-      quality: scope.quality,
+      quality: GlassQuality.standard,
+      backgroundColor: primary.withValues(alpha: 0.08),
+      indicatorColor: brightness == Brightness.dark
+          ? Colors.white.withValues(alpha: 0.16)
+          : Colors.white.withValues(alpha: 0.92),
       activeSelectedColor: accent,
       selectedTextStyle: VaaniTypography.captionMedium(primary),
-      unselectedTextStyle: VaaniTypography.captionMedium(secondary),
+      unselectedTextStyle: VaaniTypography.captionMedium(
+        primary.withValues(alpha: 0.78),
+      ),
     );
   }
 
@@ -1190,7 +1218,13 @@ abstract final class AppGlass {
 
     return GlassModalSheet.show<T>(
       context: context,
-      builder: builder,
+      builder: (ctx) => Material(
+        type: MaterialType.transparency,
+        child: DefaultTextStyle(
+          style: VaaniTypography.body(VaaniColors.primaryText(brightness)),
+          child: builder(ctx),
+        ),
+      ),
       halfSize: halfSize,
       fullSize: fullSize,
       initialState: startFull ? GlassSheetState.full : GlassSheetState.half,

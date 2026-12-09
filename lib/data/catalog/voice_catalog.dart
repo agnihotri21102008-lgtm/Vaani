@@ -1,6 +1,7 @@
-/// Curated catalog of Piper VITS voices distributed via `k2-fsa/sherpa-onnx`
-/// (`tts-models` release). Every entry carries its verified byte size,
-/// SHA-256 checksum, espeak-ng voice tag, and open-source model card licence.
+/// Curated catalog of Piper VITS (int8) voices distributed via
+/// `k2-fsa/sherpa-onnx` (`tts-models` release). Every entry carries its verified
+/// byte size, SHA-256 checksum, espeak-ng voice tag, and open-source model
+/// card licence.
 class VoiceCatalogEntry {
   const VoiceCatalogEntry({
     required this.id,
@@ -44,21 +45,21 @@ class VoiceCatalogEntry {
 }
 
 abstract final class VoiceCatalog {
-  static const String defaultVoiceId = 'en_US-lessac-medium-fp16';
+  static const String defaultVoiceId = 'en_US-lessac-medium-int8';
 
   static const List<VoiceCatalogEntry> entries = [
     VoiceCatalogEntry(
-      id: 'en_US-lessac-medium-fp16',
+      id: 'en_US-lessac-medium-int8',
       name: 'Lessac',
       languageCode: 'en-US',
       languageLabel: 'English (US)',
       espeakVoice: 'en-us',
       qualityTier: 'Medium',
       archiveUrl:
-          'https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-en_US-lessac-medium-fp16.tar.bz2',
-      archiveSizeBytes: 35955459,
+          'https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-en_US-lessac-medium-int8.tar.bz2',
+      archiveSizeBytes: 20969179,
       sha256:
-          'b49fb8387258902fa1bc9dfa226bcc11dd5d06b0ffedb1d2130beae9f6c3f6a7',
+          'f1c6d0295cf16087b05f80fdca5b44daca5cd78e2c425d419a42ba34929805f9',
       license: 'MIT',
       modelCardUrl:
           'https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_US/lessac/medium',
@@ -68,17 +69,17 @@ abstract final class VoiceCatalog {
       isRecommendedDefault: true,
     ),
     VoiceCatalogEntry(
-      id: 'en_US-amy-medium-fp16',
+      id: 'en_US-amy-medium-int8',
       name: 'Amy',
       languageCode: 'en-US',
       languageLabel: 'English (US)',
       espeakVoice: 'en-us',
       qualityTier: 'Medium',
       archiveUrl:
-          'https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-en_US-amy-medium-fp16.tar.bz2',
-      archiveSizeBytes: 35923746,
+          'https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-en_US-amy-medium-int8.tar.bz2',
+      archiveSizeBytes: 21028122,
       sha256:
-          'a8bbdbacc181feeb8d12ca9ea2c931f1bec5bdca87aedde4b3f21ec86e05e84a',
+          'bd23c0aa629eb3719448582f45ede49e8fa6a679061fed5eab16a6a6fd8e7e82',
       license: 'MIT',
       modelCardUrl:
           'https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_US/amy/medium',
@@ -87,17 +88,17 @@ abstract final class VoiceCatalog {
           'Clear, warm narration running completely offline on your device.',
     ),
     VoiceCatalogEntry(
-      id: 'en_US-ryan-medium-fp16',
+      id: 'en_US-ryan-medium-int8',
       name: 'Ryan',
       languageCode: 'en-US',
       languageLabel: 'English (US)',
       espeakVoice: 'en-us',
       qualityTier: 'Medium',
       archiveUrl:
-          'https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-en_US-ryan-medium-fp16.tar.bz2',
-      archiveSizeBytes: 35928701,
+          'https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-en_US-ryan-medium-int8.tar.bz2',
+      archiveSizeBytes: 21083446,
       sha256:
-          'c95202f5e77b5dae1d7a793d9c1751fc44ca18b8774d3028b012e52de959b1cb',
+          '376eb489d42e98cb49f0e13a633e8d88580bd247ed8aacc298a733210404f771',
       license: 'MIT',
       modelCardUrl:
           'https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_US/ryan/medium',
@@ -106,17 +107,17 @@ abstract final class VoiceCatalog {
           'Hi there, this is Ryan. Ideal for articles, notes, and voiceovers.',
     ),
     VoiceCatalogEntry(
-      id: 'en_US-hfc_female-medium-fp16',
+      id: 'en_US-hfc_female-medium-int8',
       name: 'HFC Female',
       languageCode: 'en-US',
       languageLabel: 'English (US)',
       espeakVoice: 'en-us',
       qualityTier: 'Medium',
       archiveUrl:
-          'https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-en_US-hfc_female-medium-fp16.tar.bz2',
-      archiveSizeBytes: 35950347,
+          'https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-en_US-hfc_female-medium-int8.tar.bz2',
+      archiveSizeBytes: 21021379,
       sha256:
-          'd214421c09092e1ae3ea5f8b5bd0af2233e4a0f245edcc5da8e4406078cc3789',
+          '7c467d19054ddf84056a4887a8be75f5f3b2a5d426637b526953a5e488fec5ce',
       license: 'CC0-1.0',
       modelCardUrl:
           'https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_US/hfc_female/medium',
@@ -125,17 +126,17 @@ abstract final class VoiceCatalog {
           'Welcome to Vaani. Your text never leaves this device.',
     ),
     VoiceCatalogEntry(
-      id: 'en_US-hfc_male-medium-fp16',
+      id: 'en_US-hfc_male-medium-int8',
       name: 'HFC Male',
       languageCode: 'en-US',
       languageLabel: 'English (US)',
       espeakVoice: 'en-us',
       qualityTier: 'Medium',
       archiveUrl:
-          'https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-en_US-hfc_male-medium-fp16.tar.bz2',
-      archiveSizeBytes: 35924983,
+          'https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-en_US-hfc_male-medium-int8.tar.bz2',
+      archiveSizeBytes: 20984819,
       sha256:
-          '758473186e78cf69b3beeed41fda362c630c2002d0ac0543355d60c3c324a5ad',
+          'a12daed3ba978ffb403dec4afa245d6f114668b370157a022fcc47fa6ca073d8',
       license: 'CC0-1.0',
       modelCardUrl:
           'https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_US/hfc_male/medium',
@@ -144,17 +145,17 @@ abstract final class VoiceCatalog {
           'Fast, natural speech generated locally with zero cloud fees.',
     ),
     VoiceCatalogEntry(
-      id: 'en_GB-alba-medium-fp16',
+      id: 'en_GB-alba-medium-int8',
       name: 'Alba',
       languageCode: 'en-GB',
       languageLabel: 'English (UK)',
       espeakVoice: 'en-gb-scotland',
       qualityTier: 'Medium',
       archiveUrl:
-          'https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-en_GB-alba-medium-fp16.tar.bz2',
-      archiveSizeBytes: 35917308,
+          'https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-en_GB-alba-medium-int8.tar.bz2',
+      archiveSizeBytes: 21104326,
       sha256:
-          '9e15cd62613c5c9da8305034c6e430282f20c1f93be009857edee368d4b978c0',
+          'f7581d123ae977f64f3032bb247d4deeac8440e881d918d36fdd36d8f1030fb7',
       license: 'CC-BY-4.0',
       modelCardUrl:
           'https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_GB/alba/medium',
@@ -163,17 +164,17 @@ abstract final class VoiceCatalog {
           'Hello from Alba, bringing crisp Scottish English narration.',
     ),
     VoiceCatalogEntry(
-      id: 'en_GB-vctk-medium-fp16',
+      id: 'en_GB-vctk-medium-int8',
       name: 'VCTK Multi-Speaker',
       languageCode: 'en-GB',
       languageLabel: 'English (UK)',
       espeakVoice: 'en-gb',
       qualityTier: 'Medium',
       archiveUrl:
-          'https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-en_GB-vctk-medium-fp16.tar.bz2',
-      archiveSizeBytes: 42270701,
+          'https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-en_GB-vctk-medium-int8.tar.bz2',
+      archiveSizeBytes: 23366127,
       sha256:
-          'babb15d4c9703baea11b8681195edb28f4717c3dbc180b317bcbd0e99424eac7',
+          'a506a3798c69bd9116f07d6ee6d4a502dd9e35742349fd56bafa192acba93f95',
       license: 'CC-BY-4.0',
       modelCardUrl:
           'https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_GB/vctk/medium',
@@ -183,17 +184,17 @@ abstract final class VoiceCatalog {
       numSpeakers: 109,
     ),
     VoiceCatalogEntry(
-      id: 'en_US-libritts_r-medium-fp16',
+      id: 'en_US-libritts_r-medium-int8',
       name: 'LibriTTS-R Multi-Speaker',
       languageCode: 'en-US',
       languageLabel: 'English (US)',
       espeakVoice: 'en-us',
       qualityTier: 'Medium',
       archiveUrl:
-          'https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-en_US-libritts_r-medium-fp16.tar.bz2',
-      archiveSizeBytes: 43071574,
+          'https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-en_US-libritts_r-medium-int8.tar.bz2',
+      archiveSizeBytes: 23398348,
       sha256:
-          '74d5ccdd16c727a1312d2cdb5c645a7b782d72dcfa3049aeba2709e88d40db0c',
+          '7e4552e239988f4896872822b56e99e0e9e00958164e3f6bdf5ee14391fbe829',
       license: 'CC-BY-4.0',
       modelCardUrl:
           'https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_US/libritts_r/medium',
@@ -203,17 +204,17 @@ abstract final class VoiceCatalog {
       numSpeakers: 904,
     ),
     VoiceCatalogEntry(
-      id: 'hi_IN-rohan-medium-fp16',
+      id: 'hi_IN-rohan-medium-int8',
       name: 'Rohan',
       languageCode: 'hi-IN',
       languageLabel: 'Hindi (India)',
       espeakVoice: 'hi',
       qualityTier: 'Medium',
       archiveUrl:
-          'https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-hi_IN-rohan-medium-fp16.tar.bz2',
-      archiveSizeBytes: 35926710,
+          'https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-hi_IN-rohan-medium-int8.tar.bz2',
+      archiveSizeBytes: 21064499,
       sha256:
-          'b313549eca6c20b52c4a58d2773b3e79f27d347d2f020338b903ff1bb8e45b44',
+          'b306822fe16516d3c882e070a7205d781524bd9e8f2d121c3da3e504afe20e05',
       license: 'MIT',
       modelCardUrl:
           'https://huggingface.co/rhasspy/piper-voices/tree/main/hi/hi_IN/rohan/medium',
@@ -221,17 +222,17 @@ abstract final class VoiceCatalog {
       samplePhrase: 'नमस्ते, मैं रोहन हूँ। वाणी के साथ आपका स्वागत है।',
     ),
     VoiceCatalogEntry(
-      id: 'hi_IN-priyamvada-medium-fp16',
+      id: 'hi_IN-priyamvada-medium-int8',
       name: 'Priyamvada',
       languageCode: 'hi-IN',
       languageLabel: 'Hindi (India)',
       espeakVoice: 'hi',
       qualityTier: 'Medium',
       archiveUrl:
-          'https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-hi_IN-priyamvada-medium-fp16.tar.bz2',
-      archiveSizeBytes: 35957591,
+          'https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-hi_IN-priyamvada-medium-int8.tar.bz2',
+      archiveSizeBytes: 21097319,
       sha256:
-          '82719438b007afd85065c41f5de8b50f04912ea215b32c2dacc62108f4af953b',
+          '2997c7bbc211e524af83dfdffe7712942f10bd76c079a526af2e09d1f36a92f2',
       license: 'MIT',
       modelCardUrl:
           'https://huggingface.co/rhasspy/piper-voices/tree/main/hi/hi_IN/priyamvada/medium',
@@ -239,17 +240,17 @@ abstract final class VoiceCatalog {
       samplePhrase: 'नमस्ते, मैं प्रियंवदा हूँ। अब बिना इंटरनेट के हिंदी सुनें।',
     ),
     VoiceCatalogEntry(
-      id: 'hi_IN-pratham-medium-fp16',
+      id: 'hi_IN-pratham-medium-int8',
       name: 'Pratham',
       languageCode: 'hi-IN',
       languageLabel: 'Hindi (India)',
       espeakVoice: 'hi',
       qualityTier: 'Medium',
       archiveUrl:
-          'https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-hi_IN-pratham-medium-fp16.tar.bz2',
-      archiveSizeBytes: 35955273,
+          'https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-hi_IN-pratham-medium-int8.tar.bz2',
+      archiveSizeBytes: 20987965,
       sha256:
-          '76b8f4404825e1c6a588bc3cee4b2e8eef1cfe1f785950f4a1b0cdf8d1050c97',
+          '20f568c56207c13b9a0d9478aec8b7d1449122e618aeebc7211f6abc942b58b7',
       license: 'MIT',
       modelCardUrl:
           'https://huggingface.co/rhasspy/piper-voices/tree/main/hi/hi_IN/pratham/medium',
@@ -257,17 +258,17 @@ abstract final class VoiceCatalog {
       samplePhrase: 'नमस्कार, यह प्रथम की आवाज़ है, पूरी तरह ऑफ़लाइन।',
     ),
     VoiceCatalogEntry(
-      id: 'ml_IN-meera-medium-fp16',
+      id: 'ml_IN-meera-medium-int8',
       name: 'Meera',
       languageCode: 'ml-IN',
       languageLabel: 'Malayalam (India)',
       espeakVoice: 'ml',
       qualityTier: 'Medium',
       archiveUrl:
-          'https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-ml_IN-meera-medium-fp16.tar.bz2',
-      archiveSizeBytes: 35894598,
+          'https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-ml_IN-meera-medium-int8.tar.bz2',
+      archiveSizeBytes: 21112290,
       sha256:
-          'f4736a2a19752ddeb8e89568c8175ce2d2bfe324fe084d967cc14f60bbdc73f0',
+          'e4e87086c39c477a538cf42e8a3337f6d6ebce8ef2b2e6dfa61bc28b129d341c',
       license: 'CC0-1.0',
       modelCardUrl:
           'https://huggingface.co/rhasspy/piper-voices/tree/main/ml/ml_IN/meera/medium',
@@ -275,17 +276,17 @@ abstract final class VoiceCatalog {
       samplePhrase: 'നമസ്കാരം, ഞാൻ മീരയാണ്. വാണിയിലേക്ക് സ്വാഗതം.',
     ),
     VoiceCatalogEntry(
-      id: 'ml_IN-arjun-medium-fp16',
+      id: 'ml_IN-arjun-medium-int8',
       name: 'Arjun',
       languageCode: 'ml-IN',
       languageLabel: 'Malayalam (India)',
       espeakVoice: 'ml',
       qualityTier: 'Medium',
       archiveUrl:
-          'https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-ml_IN-arjun-medium-fp16.tar.bz2',
-      archiveSizeBytes: 35929831,
+          'https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-ml_IN-arjun-medium-int8.tar.bz2',
+      archiveSizeBytes: 20838242,
       sha256:
-          '1f9019afa6a9dc8821bb7a396606cef308f279c4f6f56cab51de9a5871e84634',
+          '4d0b2a58157604b589cddc54884ffd2618b097d15155b254c34bd21830659832',
       license: 'CC0-1.0',
       modelCardUrl:
           'https://huggingface.co/rhasspy/piper-voices/tree/main/ml/ml_IN/arjun/medium',
@@ -293,17 +294,17 @@ abstract final class VoiceCatalog {
       samplePhrase: 'നമസ്കാരം, ഇത് അർജുന്റെ ശബ്ദമാണ്.',
     ),
     VoiceCatalogEntry(
-      id: 'ne_NP-chitwan-medium-fp16',
+      id: 'ne_NP-chitwan-medium-int8',
       name: 'Chitwan',
       languageCode: 'ne-NP',
       languageLabel: 'Nepali (Nepal)',
       espeakVoice: 'ne',
       qualityTier: 'Medium',
       archiveUrl:
-          'https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-ne_NP-chitwan-medium-fp16.tar.bz2',
-      archiveSizeBytes: 35898569,
+          'https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-ne_NP-chitwan-medium-int8.tar.bz2',
+      archiveSizeBytes: 21165758,
       sha256:
-          '6f3ea8504521d8545e1eb67ceb432cb55b241b347adeaa3faea83a6012dea16b',
+          'deb1592efb99c02d38ba34443215ae94bf67ed77ecafd2e3320acffb27ae3204',
       license: 'CC-BY-4.0',
       modelCardUrl:
           'https://huggingface.co/rhasspy/piper-voices/tree/main/ne/ne_NP/chitwan/medium',
@@ -311,17 +312,17 @@ abstract final class VoiceCatalog {
       samplePhrase: 'नमस्ते, वाणीमा स्वागत छ।',
     ),
     VoiceCatalogEntry(
-      id: 'en_US-lessac-high-fp16',
+      id: 'en_US-lessac-high-int8',
       name: 'Lessac High',
       languageCode: 'en-US',
       languageLabel: 'English (US)',
       espeakVoice: 'en-us',
       qualityTier: 'High',
       archiveUrl:
-          'https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-en_US-lessac-high-fp16.tar.bz2',
-      archiveSizeBytes: 58440833,
+          'https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-en_US-lessac-high-int8.tar.bz2',
+      archiveSizeBytes: 35022847,
       sha256:
-          'c8b25ff6f0454a905a2f843fa2a688fd194ca00d6eec30d5015a289869d50ae8',
+          'f06e85ae07ca11adae6d3b8cedff4b600fa1181a354f1f86779866b86b2fdb33',
       license: 'MIT',
       modelCardUrl:
           'https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_US/lessac/high',

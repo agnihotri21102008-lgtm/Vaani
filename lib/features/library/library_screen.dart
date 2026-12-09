@@ -44,14 +44,14 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     final clipsAsync = ref.watch(clipsStreamProvider(_query));
     final playerState = ref.watch(audioPlayerProvider);
 
-    return SafeArea(
-      bottom: false,
-      child: Column(
+    final topInset = MediaQuery.paddingOf(context).top + 64;
+
+    return Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(
+            padding: EdgeInsets.fromLTRB(
               VaaniSpacing.pageMargin,
-              76,
+              topInset,
               VaaniSpacing.pageMargin,
               VaaniSpacing.sm,
             ),
@@ -229,7 +229,6 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
             ),
           ),
         ],
-      ),
     );
   }
 

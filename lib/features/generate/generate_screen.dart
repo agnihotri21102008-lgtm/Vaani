@@ -85,12 +85,12 @@ class _GenerateScreenState extends ConsumerState<GenerateScreen> {
     final hasClipLoaded = genState.lastClip != null &&
         playerState.activeClip?.id == genState.lastClip?.id;
 
-    return SafeArea(
-      bottom: false,
-      child: SingleChildScrollView(
+    final topInset = MediaQuery.paddingOf(context).top + 64;
+
+    return SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(
           VaaniSpacing.pageMargin,
-          76,
+          topInset,
           VaaniSpacing.pageMargin,
           playerState.hasClip ? 190 : 120,
         ),
@@ -124,7 +124,11 @@ class _GenerateScreenState extends ConsumerState<GenerateScreen> {
                       ref.read(generationProvider.notifier).setText(value);
                     },
                   ),
-                  const Divider(height: 16),
+                  Container(
+                    height: 1,
+                    margin: const EdgeInsets.symmetric(vertical: 8),
+                    color: VaaniColors.divider(brightness),
+                  ),
                   Row(
                     children: [
                       Text(
@@ -256,7 +260,7 @@ class _GenerateScreenState extends ConsumerState<GenerateScreen> {
                     label: VaaniFormatters.speedLabel(prefs.defaultSpeed),
                     onChanged: (raw) {
                       // Detent snap around 1.0x
-                      final snapped = (raw - 1.0).abs() < 0.04 ? 1.0 : raw;
+                      final snapped = (raw - 1.0).abs() < 0.06 ? 1.0 : raw;
                       if (snapped == 1.0 && _lastSnappedSpeed != 1.0) {
                         VaaniHaptics.selection();
                       }
@@ -320,7 +324,6 @@ class _GenerateScreenState extends ConsumerState<GenerateScreen> {
             ],
           ],
         ),
-      ),
     );
   }
 

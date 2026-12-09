@@ -41,9 +41,9 @@ class _VoicesScreenState extends ConsumerState<VoicesScreen> {
     final prefs = ref.watch(preferencesProvider);
     final playerState = ref.watch(audioPlayerProvider);
 
-    return SafeArea(
-      bottom: false,
-      child: voicesAsync.when(
+    final topInset = MediaQuery.paddingOf(context).top + 64;
+
+    return voicesAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (err, _) => Center(
           child: Padding(
@@ -86,9 +86,9 @@ class _VoicesScreenState extends ConsumerState<VoicesScreen> {
           return CustomScrollView(
             slivers: [
               SliverPadding(
-                padding: const EdgeInsets.fromLTRB(
+                padding: EdgeInsets.fromLTRB(
                   VaaniSpacing.pageMargin,
-                  76,
+                  topInset,
                   VaaniSpacing.pageMargin,
                   VaaniSpacing.sm,
                 ),
@@ -221,8 +221,7 @@ class _VoicesScreenState extends ConsumerState<VoicesScreen> {
             ],
           );
         },
-      ),
-    );
+      );
   }
 
   Future<void> _handlePreview(VoicesTableData voice) async {
@@ -456,13 +455,10 @@ class _VoiceCard extends StatelessWidget {
 
           Row(
             children: [
-              // Preview button
-              AppGlass.button(
-                context: context,
-                height: 42,
-                width: 112,
-                semanticLabel: 'Preview ${voice.name}',
+              // Preview button (opaque pill inside scrolling list for 60/120fps)
+              _CardPillButton(
                 onTap: isPreviewing ? null : onPreview,
+                backgroundColor: VaaniColors.background(brightness),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
@@ -512,12 +508,9 @@ class _VoiceCard extends StatelessWidget {
     switch (status) {
       case VoiceDownloadStatus.notDownloaded:
       case VoiceDownloadStatus.error:
-        return AppGlass.button(
-          context: context,
-          prominent: true,
-          accentColor: accent,
-          height: 42,
+        return _CardPillButton(
           width: 132,
+          backgroundColor: accent,
           onTap: onDownloadOrResume,
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -533,10 +526,9 @@ class _VoiceCard extends StatelessWidget {
         );
 
       case VoiceDownloadStatus.downloading:
-        return AppGlass.button(
-          context: context,
-          height: 42,
+        return _CardPillButton(
           width: 132,
+          backgroundColor: VaaniColors.background(brightness),
           onTap: onPause,
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -560,20 +552,17 @@ class _VoiceCard extends StatelessWidget {
         return Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            AppGlass.iconButton(
-              context: context,
+            _CardIconButton(
               icon: LucideIcons.trash2,
               semanticLabel: 'Cancel download',
-              iconColor: VaaniColors.error(brightness),
+              color: VaaniColors.error(brightness),
+              backgroundColor: VaaniColors.background(brightness),
               onPressed: onDelete,
             ),
-            const SizedBox(width: 4),
-            AppGlass.button(
-              context: context,
-              prominent: true,
-              accentColor: accent,
-              height: 42,
+            const SizedBox(width: 6),
+            _CardPillButton(
               width: 110,
+              backgroundColor: accent,
               onTap: onDownloadOrResume,
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -608,10 +597,9 @@ class _VoiceCard extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (!isDefault)
-              AppGlass.button(
-                context: context,
-                height: 42,
-                width: 96,
+              _CardPillButton(
+                width: 92,
+                backgroundColor: VaaniColors.background(brightness),
                 onTap: onSelectDefault,
                 child: Text(
                   'Use',
@@ -643,16 +631,84 @@ class _VoiceCard extends StatelessWidget {
                   ],
                 ),
               ),
-            const SizedBox(width: 4),
-            AppGlass.iconButton(
-              context: context,
+            const SizedBox(width: 6),
+            _CardIconButton(
               icon: LucideIcons.trash2,
               semanticLabel: 'Delete ${voice.name}',
-              iconColor: VaaniColors.error(brightness),
+              color: VaaniColors.error(brightness),
+              backgroundColor: VaaniColors.background(brightness),
               onPressed: onDelete,
             ),
           ],
         );
     }
+  }
+}
+
+class _CardPillButton extends StatelessWidget {
+  const _CardPillButton({
+    required this.backgroundColor,
+    required this.onTap,
+    required this.child,
+    this.width = 112,
+  });
+
+  final Color backgroundColor;
+  final VoidCallback? onTap;
+  final Widget child;
+  final double width;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 42,
+      width: width,
+      child: Material(
+        color: backgroundColor,
+        shape: const StadiumBorder(),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Center(child: child),
+        ),
+      ),
+    );
+  }
+}
+
+class _CardIconButton extends StatelessWidget {
+  const _CardIconButton({
+    required this.icon,
+    required this.semanticLabel,
+    required this.color,
+    required this.backgroundColor,
+    required this.onPressed,
+  });
+
+  final IconData icon;
+  final String semanticLabel;
+  final Color color;
+  final Color backgroundColor;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: semanticLabel,
+      child: SizedBox(
+        width: 42,
+        height: 42,
+        child: Material(
+          color: backgroundColor,
+          shape: const CircleBorder(),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onPressed,
+            child: Icon(icon, size: 18, color: color),
+          ),
+        ),
+      ),
+    );
   }
 }
