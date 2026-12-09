@@ -33,7 +33,7 @@ Checklist tracking PRD P0 requirements, iOS 26 Liquid Glass design spec, and MVP
 - [x] F-09: Settings screen (inset-grouped opaque lists, Appearance theme + glass effects, Voices & Storage, Downloads Wi-Fi-only, About & Licences / voice credits)
 
 ## Verification & Release Build
-- [ ] `dart run build_runner build` clean
-- [ ] `flutter analyze` zero errors and zero warnings
-- [ ] Unit & widget tests passing
-- [ ] `flutter build apk --release` (arm64) succeeds and verified under 40 MB
+- [x] `dart run build_runner build` clean
+- [x] `flutter analyze` zero errors and zero warnings
+- [x] Unit & widget tests passing
+- [x] `flutter build apk --release` (arm64) succeeds and verified under 40 MB
