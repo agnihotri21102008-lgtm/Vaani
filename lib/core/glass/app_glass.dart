@@ -192,7 +192,15 @@ abstract final class AppGlass {
             reduceTransparency: scopeData.isSolid,
             child: _AppGlassScope(
               data: scopeData,
-              child: child,
+              child: Material(
+                type: MaterialType.transparency,
+                child: DefaultTextStyle(
+                  style: VaaniTypography.body(
+                    VaaniColors.primaryText(brightness),
+                  ),
+                  child: child,
+                ),
+              ),
             ),
           ),
         );

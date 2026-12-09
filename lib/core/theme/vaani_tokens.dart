@@ -96,6 +96,7 @@ abstract final class VaaniTypography {
         height: 41 / 34,
         letterSpacing: -0.4,
         color: color,
+        decoration: TextDecoration.none,
       );
 
   static TextStyle title(Color color) => TextStyle(
@@ -105,6 +106,7 @@ abstract final class VaaniTypography {
         height: 28 / 22,
         letterSpacing: -0.2,
         color: color,
+        decoration: TextDecoration.none,
       );
 
   static TextStyle headline(Color color) => TextStyle(
@@ -114,6 +116,7 @@ abstract final class VaaniTypography {
         height: 22 / 17,
         letterSpacing: -0.1,
         color: color,
+        decoration: TextDecoration.none,
       );
 
   static TextStyle body(Color color) => TextStyle(
@@ -122,6 +125,7 @@ abstract final class VaaniTypography {
         fontWeight: FontWeight.w400,
         height: 24 / 17,
         color: color,
+        decoration: TextDecoration.none,
       );
 
   static TextStyle callout(Color color) => TextStyle(
@@ -130,6 +134,7 @@ abstract final class VaaniTypography {
         fontWeight: FontWeight.w400,
         height: 20 / 15,
         color: color,
+        decoration: TextDecoration.none,
       );
 
   static TextStyle calloutMedium(Color color) => TextStyle(
@@ -138,6 +143,7 @@ abstract final class VaaniTypography {
         fontWeight: FontWeight.w500,
         height: 20 / 15,
         color: color,
+        decoration: TextDecoration.none,
       );
 
   static TextStyle caption(Color color) => TextStyle(
@@ -146,6 +152,7 @@ abstract final class VaaniTypography {
         fontWeight: FontWeight.w400,
         height: 18 / 13,
         color: color,
+        decoration: TextDecoration.none,
       );
 
   static TextStyle captionMedium(Color color) => TextStyle(
@@ -154,6 +161,7 @@ abstract final class VaaniTypography {
         fontWeight: FontWeight.w500,
         height: 18 / 13,
         color: color,
+        decoration: TextDecoration.none,
       );
 }
 
