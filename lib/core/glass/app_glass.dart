@@ -177,7 +177,7 @@ abstract final class AppGlass {
         final wrapped = LiquidGlassWidgets.wrap(
           respectSystemAccessibility: true,
           adaptiveQuality: !scopeData.isSolid,
-          adaptiveConfig: GlassAdaptiveScopeConfig(
+          adaptiveConfig: const GlassAdaptiveScopeConfig(
             minQuality: GlassQuality.minimal,
             maxQuality: GlassQuality.standard,
             initialQuality: GlassQuality.standard,

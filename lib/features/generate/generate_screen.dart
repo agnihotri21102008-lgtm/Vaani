@@ -79,7 +79,7 @@ class _GenerateScreenState extends ConsumerState<GenerateScreen> {
       if (next != _textController.text) {
         _textController.value = TextEditingValue(
           text: next,
-          selection: TextSelection.collapsed(offset: next.text.length),
+          selection: TextSelection.collapsed(offset: next.length),
         );
       }
     });
