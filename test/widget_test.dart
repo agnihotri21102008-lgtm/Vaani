@@ -1,7 +1,8 @@
 import 'package:drift/native.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vaani/app.dart';
 import 'package:vaani/core/glass/app_glass.dart';
@@ -11,6 +12,15 @@ import 'package:vaani/data/repositories/voice_repository.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUpAll(() {
+    // Stub just_audio method channel so widget tests run without native player.
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+      const MethodChannel('com.ryanheise.just_audio.methods'),
+      (call) async => <String, dynamic>{},
+    );
+  });
 
   Future<({SharedPreferences prefs, AppDatabase db})> createHarness({
     required bool onboardingCompleted,
@@ -28,21 +38,25 @@ void main() {
   testWidgets('Onboarding renders 3-page flow when not completed',
       (tester) async {
     final harness = await createHarness(onboardingCompleted: false);
-    addTearDown(harness.db.close);
 
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           sharedPreferencesProvider.overrideWithValue(harness.prefs),
           appDatabaseProvider.overrideWithValue(harness.db),
+          voicesStreamProvider.overrideWithValue(const AsyncData([])),
+          installedVoicesStreamProvider.overrideWithValue(const AsyncData([])),
         ],
         child: const VaaniApp(),
       ),
     );
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 200));
 
     expect(find.text('Vaani'), findsOneWidget);
     expect(find.text('Continue'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.runAsync(() => harness.db.close());
   });
 
   testWidgets('MainShell renders cleanly with Glass off and enforces 20k limit',
@@ -51,18 +65,19 @@ void main() {
       onboardingCompleted: true,
       glassMode: 'off',
     );
-    addTearDown(harness.db.close);
 
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           sharedPreferencesProvider.overrideWithValue(harness.prefs),
           appDatabaseProvider.overrideWithValue(harness.db),
+          voicesStreamProvider.overrideWithValue(const AsyncData([])),
+          installedVoicesStreamProvider.overrideWithValue(const AsyncData([])),
         ],
         child: const VaaniApp(),
       ),
     );
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 200));
 
     expect(find.text('Generate'), findsWidgets);
     expect(find.text('Voices'), findsOneWidget);
@@ -72,6 +87,9 @@ void main() {
     await tester.enterText(find.byType(TextField), 'Hello Vaani!');
     await tester.pump();
     expect(find.text('12 / 20,000'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.runAsync(() => harness.db.close());
   });
 
   testWidgets('Reduce Transparency forces Solid glass tier', (tester) async {
@@ -79,7 +97,6 @@ void main() {
       onboardingCompleted: true,
       glassMode: 'auto',
     );
-    addTearDown(harness.db.close);
 
     AppGlassScopeData? capturedScope;
     await tester.pumpWidget(
@@ -114,5 +131,8 @@ void main() {
     expect(capturedScope, isNotNull);
     expect(capturedScope!.isSolid, isTrue);
     expect(capturedScope!.tier, equals(AppGlassTier.solid));
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.runAsync(() => harness.db.close());
   });
 }
