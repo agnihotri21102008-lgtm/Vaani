@@ -44,18 +44,22 @@ class VoiceDownloadService {
     // Enforce Wi-Fi-only preference when enabled (PRD F-03 & F-09).
     final prefs = _ref.read(preferencesProvider);
     if (prefs.wifiOnlyDownloads) {
-      final results = await Connectivity().checkConnectivity();
-      final onUnmetered = results.contains(ConnectivityResult.wifi) ||
-          results.contains(ConnectivityResult.ethernet);
-      if (!onUnmetered) {
-        await _repo.updateDownloadProgress(
-          voiceId: voiceId,
-          status: VoiceDownloadStatus.error,
-          downloadedBytes: voice.downloadedBytes,
-          errorMessage:
-              'Wi-Fi only downloads enabled. Connect to Wi-Fi or change this in Settings.',
-        );
-        return;
+      try {
+        final results = await Connectivity().checkConnectivity();
+        final onUnmetered = results.contains(ConnectivityResult.wifi) ||
+            results.contains(ConnectivityResult.ethernet);
+        if (!onUnmetered) {
+          await _repo.updateDownloadProgress(
+            voiceId: voiceId,
+            status: VoiceDownloadStatus.error,
+            downloadedBytes: voice.downloadedBytes,
+            errorMessage:
+                'Wi-Fi only downloads enabled. Connect to Wi-Fi or change this in Settings.',
+          );
+          return;
+        }
+      } catch (_) {
+        // Proceed if connectivity plugin is unavailable (e.g. unit tests).
       }
     }
 
@@ -205,6 +209,7 @@ class VoiceDownloadService {
     required File partFile,
     required int existingBytes,
     required CancelToken cancelToken,
+    bool allowRetry416 = true,
   }) async {
     final headers = <String, dynamic>{};
     if (existingBytes > 0) {
@@ -228,6 +233,9 @@ class VoiceDownloadService {
           await partFile.length() == voice.archiveSizeBytes) {
         return;
       }
+      if (!allowRetry416) {
+        throw StateError('Server rejected byte-range download (HTTP 416).');
+      }
       if (await partFile.exists()) {
         await partFile.delete();
       }
@@ -236,6 +244,7 @@ class VoiceDownloadService {
         partFile: partFile,
         existingBytes: 0,
         cancelToken: cancelToken,
+        allowRetry416: false,
       );
     }
 
@@ -344,7 +353,7 @@ class VoiceDownloadService {
         totalBytes += content.length;
 
         final base = p.basename(outPath);
-        if (base.endsWith('.onnx')) {
+        if (base.endsWith('.onnx') && !base.endsWith('.onnx.json')) {
           modelPath = outPath;
         } else if (base == 'tokens.txt') {
           tokensPath = outPath;

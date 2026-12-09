@@ -6,6 +6,7 @@ import 'package:vaani/core/utils/formatters.dart';
 import 'package:vaani/core/utils/sentence_chunker.dart';
 import 'package:vaani/core/utils/wav_codec.dart';
 import 'package:vaani/data/catalog/voice_catalog.dart';
+import 'package:vaani/services/audio/audio_player_service.dart';
 
 void main() {
   group('SentenceChunker', () {
@@ -104,8 +105,21 @@ void main() {
         expect(entry.archiveSizeBytes, greaterThan(1000000));
         expect(shaPattern.hasMatch(entry.sha256), isTrue);
         expect(entry.archiveUrl, startsWith('https://'));
+        expect(entry.archiveUrl.contains('-fp16'), isFalse);
       }
       expect(ids.contains(VoiceCatalog.defaultVoiceId), isTrue);
+    });
+  });
+
+  group('AudioPlayerController.parseWaveform', () {
+    test('parses valid numeric JSON arrays and ignores malformed input', () {
+      expect(
+        AudioPlayerController.parseWaveform('[0, 0.25, 1]'),
+        equals([0.0, 0.25, 1.0]),
+      );
+      expect(AudioPlayerController.parseWaveform('[]'), isEmpty);
+      expect(AudioPlayerController.parseWaveform('not-json'), isEmpty);
+      expect(AudioPlayerController.parseWaveform('{"a": 1}'), isEmpty);
     });
   });
 

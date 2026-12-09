@@ -255,7 +255,10 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
         ],
       ),
     );
-    controller.dispose();
+    Future<void>.delayed(
+      const Duration(milliseconds: 350),
+      controller.dispose,
+    );
     if (updated != null && updated.trim().isNotEmpty) {
       await ref.read(clipRepositoryProvider).renameClip(clip.id, updated);
     }

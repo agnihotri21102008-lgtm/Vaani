@@ -526,12 +526,16 @@ class _ResultRow extends ConsumerWidget {
     final primary = VaaniColors.primaryText(brightness);
     final secondary = VaaniColors.secondaryText(brightness);
     final accent = Color(clip.accentColorHex);
-    final totalMs = playerState.duration.inMilliseconds > 0
+    final isActive = playerState.activeClip?.id == clip.id;
+    final totalMs = isActive && playerState.duration.inMilliseconds > 0
         ? playerState.duration.inMilliseconds
         : clip.durationMs;
-    final progress = totalMs > 0
+    final progress = isActive && totalMs > 0
         ? (playerState.position.inMilliseconds / totalMs).clamp(0.0, 1.0)
         : 0.0;
+    final bars = isActive && playerState.waveform.isNotEmpty
+        ? playerState.waveform
+        : AudioPlayerController.parseWaveform(clip.waveformJson);
 
     return AppGlass.card(
       context: context,
@@ -550,8 +554,8 @@ class _ResultRow extends ConsumerWidget {
                     child: CustomPaint(
                       size: const Size(double.infinity, 32),
                       painter: _WaveformPainter(
-                        bars: playerState.waveform.isNotEmpty
-                            ? playerState.waveform
+                        bars: bars.isNotEmpty
+                            ? bars
                             : List.filled(36, 0.35),
                         progress: progress,
                         activeColor: accent,
@@ -581,12 +585,14 @@ class _ResultRow extends ConsumerWidget {
           AppGlass.menu(
             context: context,
             semanticLabel: 'Export options',
-            trigger: AppGlass.iconButton(
-              context: context,
-              icon: LucideIcons.share,
-              semanticLabel: 'Share or save WAV',
-              onPressed: null,
-              iconColor: accent,
+            trigger: IgnorePointer(
+              child: AppGlass.iconButton(
+                context: context,
+                icon: LucideIcons.share,
+                semanticLabel: 'Share or save WAV',
+                onPressed: () {},
+                iconColor: accent,
+              ),
             ),
             items: [
               AppGlassMenuItem(

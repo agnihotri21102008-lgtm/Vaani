@@ -243,15 +243,16 @@ class _VoicesScreenState extends ConsumerState<VoicesScreen> {
       final wavPath = await ref
           .read(ttsIsolateServiceProvider)
           .synthesizeVoicePreview(voice);
+      if (!mounted || _previewingVoiceId != voice.id) return;
       await ref.read(audioPlayerProvider.notifier).playPreviewFile(wavPath);
     } catch (e) {
-      if (mounted) {
+      if (mounted && _previewingVoiceId == voice.id) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Preview failed: $e')),
         );
       }
     } finally {
-      if (mounted) {
+      if (mounted && _previewingVoiceId == voice.id) {
         setState(() => _previewingVoiceId = null);
       }
     }

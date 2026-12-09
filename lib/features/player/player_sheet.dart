@@ -34,13 +34,19 @@ class PlayerSheet extends ConsumerWidget {
     final posMs =
         playerState.position.inMilliseconds.clamp(0, totalMs > 0 ? totalMs : 1);
 
+    final gradientTop = Color.lerp(
+      bg,
+      voiceAccent,
+      brightness == Brightness.dark ? 0.28 : 0.16,
+    )!;
+
     return Container(
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [
-            voiceAccent.withValues(alpha: brightness == Brightness.dark ? 0.34 : 0.22),
+            gradientTop,
             bg,
           ],
         ),
@@ -80,12 +86,14 @@ class PlayerSheet extends ConsumerWidget {
                   AppGlass.menu(
                     context: context,
                     semanticLabel: 'Clip export options',
-                    trigger: AppGlass.iconButton(
-                      context: context,
-                      icon: LucideIcons.share,
-                      semanticLabel: 'Export WAV',
-                      onPressed: null,
-                      iconColor: voiceAccent,
+                    trigger: IgnorePointer(
+                      child: AppGlass.iconButton(
+                        context: context,
+                        icon: LucideIcons.share,
+                        semanticLabel: 'Export WAV',
+                        onPressed: () {},
+                        iconColor: voiceAccent,
+                      ),
                     ),
                     items: [
                       AppGlassMenuItem(
@@ -205,10 +213,21 @@ class PlayerSheet extends ConsumerWidget {
 
               const SizedBox(height: VaaniSpacing.md),
 
-              // Transport controls: Back 10s, Play/Pause, Forward 10s
+              // Transport controls: Replay, Back 10s, Play/Pause, Forward 10s
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
+                  AppGlass.iconButton(
+                    context: context,
+                    icon: LucideIcons.skipBack,
+                    semanticLabel: 'Replay from start',
+                    size: 48,
+                    iconSize: 20,
+                    onPressed: () {
+                      VaaniHaptics.light();
+                      ref.read(audioPlayerProvider.notifier).replay();
+                    },
+                  ),
                   AppGlass.iconButton(
                     context: context,
                     icon: LucideIcons.rotateCcw,

@@ -55,12 +55,16 @@ class VaaniPlayerState {
 /// saved library clips (PRD F-05, mini-player & full player sheet).
 class AudioPlayerController extends Notifier<VaaniPlayerState> {
   late final AudioPlayer _player;
+  late final AudioPlayer _previewPlayer;
   final List<StreamSubscription<dynamic>> _subs = [];
+  StreamSubscription<ProcessingState>? _finalizeSub;
+  Directory? _streamingWorkDir;
   bool _hasStartedFirstChunk = false;
 
   @override
   VaaniPlayerState build() {
     _player = AudioPlayer();
+    _previewPlayer = AudioPlayer();
 
     _subs.add(
       _player.playingStream.listen((playing) {
@@ -94,13 +98,55 @@ class AudioPlayerController extends Notifier<VaaniPlayerState> {
     );
 
     ref.onDispose(() {
+      _finalizeSub?.cancel();
       for (final s in _subs) {
         s.cancel();
       }
       _player.dispose();
+      _previewPlayer.dispose();
     });
 
     return const VaaniPlayerState();
+  }
+
+  Future<void> _cancelFinalizeSub() async {
+    await _finalizeSub?.cancel();
+    _finalizeSub = null;
+  }
+
+  Future<void> _cleanupStreamingWorkDir() async {
+    final dir = _streamingWorkDir;
+    _streamingWorkDir = null;
+    if (dir != null) {
+      try {
+        if (await dir.exists()) {
+          await dir.delete(recursive: true);
+        }
+      } catch (_) {}
+    }
+  }
+
+  Future<void> _stopPreviewIfPlaying() async {
+    if (_previewPlayer.playing) {
+      await _previewPlayer.stop();
+    }
+  }
+
+  Future<void> _swapFinalizedClip({required bool resumePlaying}) async {
+    final clip = state.activeClip;
+    if (clip == null || clip.filePath.isEmpty) return;
+    if (!await File(clip.filePath).exists()) return;
+    await _cancelFinalizeSub();
+    await _player.setFilePath(clip.filePath);
+    if (!resumePlaying) {
+      await _player.pause();
+      await _player.seek(Duration.zero);
+    }
+    state = state.copyWith(
+      isStreamingChunks: false,
+      position: Duration.zero,
+    );
+    await _cleanupStreamingWorkDir();
   }
 
   /// Prepares the player for incoming sentence chunks so playback begins as
@@ -111,8 +157,11 @@ class AudioPlayerController extends Notifier<VaaniPlayerState> {
     required String languageLabel,
     required int accentColorHex,
   }) async {
+    await _cancelFinalizeSub();
+    await _stopPreviewIfPlaying();
     _hasStartedFirstChunk = false;
     await _player.stop();
+    await _cleanupStreamingWorkDir();
     await _player.setSpeed(1.0);
     state = VaaniPlayerState(
       activeClip: ClipsTableData(
@@ -139,6 +188,7 @@ class AudioPlayerController extends Notifier<VaaniPlayerState> {
   /// Appends a newly synthesized chunk WAV file and starts playback immediately
   /// on chunk 0.
   Future<void> appendStreamingChunk(String filePath, int chunkDurationMs) async {
+    _streamingWorkDir ??= File(filePath).parent;
     final source = AudioSource.file(filePath);
     if (!_hasStartedFirstChunk) {
       _hasStartedFirstChunk = true;
@@ -158,40 +208,59 @@ class AudioPlayerController extends Notifier<VaaniPlayerState> {
   /// Finalizes streaming onto the canonical merged WAV clip without jarring
   /// interruption if already finished, or loads the finalized clip seamlessly.
   Future<void> finalizeStreamingClip(ClipsTableData clip) async {
+    await _cancelFinalizeSub();
     final wasPlaying = _player.playing;
-    final waveform = _parseWaveform(clip.waveformJson);
+    final waveform = parseWaveform(clip.waveformJson);
 
     // If playback already ended or user hasn't finished listening, bind the
     // canonical file so seek/replay operates over the full merged clip.
     if (!wasPlaying) {
       await _player.setFilePath(clip.filePath);
-    } else {
-      // Wait for queue completion or swap gracefully when idle.
-      unawaited(
-        _player.processingStateStream
-            .firstWhere((s) => s == ProcessingState.completed)
-            .then((_) async {
-          if (state.activeClip?.id == clip.id && File(clip.filePath).existsSync()) {
-            await _player.setFilePath(clip.filePath);
-            await _player.pause();
-            await _player.seek(Duration.zero);
-          }
-        }),
+      await _cleanupStreamingWorkDir();
+      state = state.copyWith(
+        activeClip: clip,
+        isStreamingChunks: false,
+        duration: Duration(milliseconds: clip.durationMs),
+        waveform: waveform,
       );
+      return;
     }
 
+    // Keep chunk queue active until completion, while surfacing full metadata
+    // and keeping isStreamingChunks true until swapped to the merged WAV.
     state = state.copyWith(
       activeClip: clip,
-      isStreamingChunks: false,
+      isStreamingChunks: true,
       duration: Duration(milliseconds: clip.durationMs),
       waveform: waveform,
     );
+
+    _finalizeSub = _player.processingStateStream
+        .where((s) => s == ProcessingState.completed)
+        .take(1)
+        .listen((_) async {
+      if (state.activeClip?.id == clip.id &&
+          await File(clip.filePath).exists()) {
+        await _player.setFilePath(clip.filePath);
+        await _player.pause();
+        await _player.seek(Duration.zero);
+        state = state.copyWith(
+          isStreamingChunks: false,
+          isPlaying: false,
+          position: Duration.zero,
+        );
+        await _cleanupStreamingWorkDir();
+      }
+    });
   }
 
   /// Loads and plays a saved [ClipsTableData] from Library or Generate.
   Future<void> loadAndPlayClip(ClipsTableData clip, {bool autoPlay = true}) async {
     if (!await File(clip.filePath).exists()) return;
+    await _cancelFinalizeSub();
+    await _stopPreviewIfPlaying();
     await _player.stop();
+    await _cleanupStreamingWorkDir();
     await _player.setSpeed(state.playbackSpeed);
     final dur = await _player.setFilePath(clip.filePath);
     state = state.copyWith(
@@ -199,28 +268,39 @@ class AudioPlayerController extends Notifier<VaaniPlayerState> {
       isStreamingChunks: false,
       position: Duration.zero,
       duration: dur ?? Duration(milliseconds: clip.durationMs),
-      waveform: _parseWaveform(clip.waveformJson),
+      waveform: parseWaveform(clip.waveformJson),
     );
     if (autoPlay) {
       await _player.play();
     }
   }
 
-  /// Plays an arbitrary temporary WAV file (used for Voices preview clips).
+  /// Plays an arbitrary temporary WAV file (used for Voices preview clips)
+  /// without disturbing the active library/generated clip in the mini-player.
   Future<void> playPreviewFile(String wavPath) async {
     if (!await File(wavPath).exists()) return;
-    await _player.stop();
-    await _player.setSpeed(1.0);
-    await _player.setFilePath(wavPath);
-    await _player.play();
+    if (_player.playing) {
+      await _player.pause();
+    }
+    await _previewPlayer.stop();
+    await _previewPlayer.setSpeed(1.0);
+    await _previewPlayer.setFilePath(wavPath);
+    await _previewPlayer.play();
   }
 
   Future<void> togglePlayPause() async {
     if (_player.playing) {
       await _player.pause();
     } else {
+      await _stopPreviewIfPlaying();
       if (_player.processingState == ProcessingState.completed) {
-        await _player.seek(Duration.zero);
+        if (state.isStreamingChunks &&
+            state.activeClip != null &&
+            state.activeClip!.filePath.isNotEmpty) {
+          await _swapFinalizedClip(resumePlaying: true);
+        } else {
+          await _player.seek(Duration.zero);
+        }
       }
       await _player.play();
     }
@@ -229,11 +309,19 @@ class AudioPlayerController extends Notifier<VaaniPlayerState> {
   Future<void> pause() => _player.pause();
 
   Future<void> stopAndClear() async {
+    await _cancelFinalizeSub();
     await _player.stop();
+    await _cleanupStreamingWorkDir();
     state = const VaaniPlayerState();
   }
 
   Future<void> seek(Duration position) async {
+    if (state.isStreamingChunks &&
+        state.activeClip != null &&
+        state.activeClip!.filePath.isNotEmpty) {
+      final wasPlaying = _player.playing;
+      await _swapFinalizedClip(resumePlaying: wasPlaying);
+    }
     final maxDur = state.duration;
     final clamped = position < Duration.zero
         ? Duration.zero
@@ -243,16 +331,23 @@ class AudioPlayerController extends Notifier<VaaniPlayerState> {
   }
 
   Future<void> seekRelative(Duration delta) async {
-    final current = _player.position;
+    final current = state.isStreamingChunks ? state.position : _player.position;
     await seek(current + delta);
   }
 
   Future<void> replay() async {
+    await _stopPreviewIfPlaying();
+    await _cancelFinalizeSub();
     if (state.activeClip != null &&
-        !state.isStreamingChunks &&
+        state.activeClip!.filePath.isNotEmpty &&
         await File(state.activeClip!.filePath).exists()) {
       await _player.setFilePath(state.activeClip!.filePath);
+      await _cleanupStreamingWorkDir();
     }
+    state = state.copyWith(
+      isStreamingChunks: false,
+      position: Duration.zero,
+    );
     await _player.seek(Duration.zero);
     await _player.play();
   }
@@ -263,7 +358,7 @@ class AudioPlayerController extends Notifier<VaaniPlayerState> {
     state = state.copyWith(playbackSpeed: clamped);
   }
 
-  static List<double> _parseWaveform(String raw) {
+  static List<double> parseWaveform(String raw) {
     try {
       final decoded = jsonDecode(raw);
       if (decoded is List) {

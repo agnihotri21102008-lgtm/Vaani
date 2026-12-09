@@ -148,13 +148,26 @@ class TtsIsolateService {
       }
     });
 
-    _isolate = await Isolate.spawn(
-      _workerEntryPoint,
-      _WorkerStartArgs(port.sendPort),
-      debugName: 'VaaniTtsWorker',
-    );
-    _workerPort = await readyCompleter.future;
-    _spawnCompleter!.complete();
+    try {
+      _isolate = await Isolate.spawn(
+        _workerEntryPoint,
+        _WorkerStartArgs(port.sendPort),
+        debugName: 'VaaniTtsWorker',
+      );
+      _workerPort = await readyCompleter.future;
+      _spawnCompleter!.complete();
+    } catch (e, st) {
+      port.close();
+      _receivePort = null;
+      _workerPort = null;
+      _isolate?.kill(priority: Isolate.immediate);
+      _isolate = null;
+      if (!(_spawnCompleter?.isCompleted ?? true)) {
+        _spawnCompleter!.completeError(e, st);
+      }
+      _spawnCompleter = null;
+      rethrow;
+    }
   }
 
   /// Ensures shared `espeak-ng-data` is extracted if a voice archive didn't
@@ -242,12 +255,7 @@ class TtsIsolateService {
       throw StateError('Install ${voice.name} first to preview offline.');
     }
 
-    await _ensureWorker();
-    final espeakDir = await _resolveEspeakDataDir(voice);
     final requestId = 'preview_${voice.id}_${DateTime.now().millisecondsSinceEpoch}';
-    final workDir = Directory('${tempDir.path}/tmp_preview/$requestId');
-    await workDir.create(recursive: true);
-
     final completer = Completer<String>();
     final ctrl = StreamController<TtsEvent>();
     _activeStreams[requestId] = ctrl;
@@ -264,23 +272,40 @@ class TtsIsolateService {
       }
     });
 
-    _workerPort!.send(
-      _SynthesisRequest(
-        requestId: requestId,
-        voiceId: voice.id,
-        modelPath: voice.modelPath!,
-        tokensPath: voice.tokensPath!,
-        espeakDataPath: espeakDir,
-        espeakVoice: voice.espeakVoice,
-        text: voice.samplePhrase,
-        speakerId: 0,
-        speed: 1.0,
-        workDir: workDir.path,
-        finalWavPath: previewPath,
-        cancelFlagAddress: cancelPtr.address,
-        isPreview: true,
-      ),
-    );
+    try {
+      await _ensureWorker();
+      final espeakDir = await _resolveEspeakDataDir(voice);
+      final workDir = Directory('${tempDir.path}/tmp_preview/$requestId');
+      await workDir.create(recursive: true);
+
+      _workerPort!.send(
+        _SynthesisRequest(
+          requestId: requestId,
+          voiceId: voice.id,
+          modelPath: voice.modelPath!,
+          tokensPath: voice.tokensPath!,
+          espeakDataPath: espeakDir,
+          espeakVoice: voice.espeakVoice,
+          text: voice.samplePhrase,
+          speakerId: 0,
+          speed: 1.0,
+          workDir: workDir.path,
+          finalWavPath: previewPath,
+          cancelFlagAddress: cancelPtr.address,
+          isPreview: true,
+        ),
+      );
+    } catch (e, st) {
+      _activeStreams.remove(requestId);
+      final ptr = _cancelFlags.remove(requestId);
+      if (ptr != null) calloc.free(ptr);
+      if (!ctrl.isClosed) {
+        await ctrl.close();
+      }
+      if (!completer.isCompleted) {
+        completer.completeError(e, st);
+      }
+    }
 
     return completer.future;
   }
@@ -332,7 +357,7 @@ class TtsIsolateService {
       }
     }
 
-    commandPort.listen((message) async {
+    Future<void> handleMessage(dynamic message) async {
       if (message is _DisposeModelCommand) {
         freeModel();
         return;
@@ -462,7 +487,9 @@ class TtsIsolateService {
           chunkPaths: chunkFiles,
           outputPath: message.finalWavPath,
         );
-        await _cleanupDir(message.workDir);
+        if (message.isPreview) {
+          await _cleanupDir(message.workDir);
+        }
 
         final fileSize = await File(message.finalWavPath).length();
         args.replyPort.send(
@@ -479,6 +506,11 @@ class TtsIsolateService {
         await _cleanupDir(message.workDir);
         args.replyPort.send(TtsFailed(message.requestId, e.toString()));
       }
+    }
+
+    var queue = Future<void>.value();
+    commandPort.listen((message) {
+      queue = queue.then((_) => handleMessage(message)).catchError((_) {});
     });
   }
 
