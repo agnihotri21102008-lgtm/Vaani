@@ -459,7 +459,7 @@ abstract final class AppGlass {
       selectedLabelColor: accent,
       unselectedLabelColor: primaryText.withValues(alpha: 0.72),
       quality: scope.quality,
-      maskingQuality: MaskingQuality.off,
+      maskingQuality: MaskingQuality.high,
       bottomAccessory: bottomAccessory == null
           ? null
           : Padding(
