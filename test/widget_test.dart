@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vaani/app.dart';
 import 'package:vaani/core/glass/app_glass.dart';
 import 'package:vaani/data/db/app_database.dart';
+import 'package:vaani/data/repositories/clip_repository.dart';
 import 'package:vaani/data/repositories/preferences_repository.dart';
 import 'package:vaani/data/repositories/voice_repository.dart';
 
@@ -73,6 +74,7 @@ void main() {
           appDatabaseProvider.overrideWithValue(harness.db),
           voicesStreamProvider.overrideWithValue(const AsyncData([])),
           installedVoicesStreamProvider.overrideWithValue(const AsyncData([])),
+          clipsStreamProvider('').overrideWithValue(const AsyncData([])),
         ],
         child: const VaaniApp(),
       ),

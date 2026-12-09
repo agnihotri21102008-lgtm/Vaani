@@ -23,6 +23,14 @@ class MainShell extends ConsumerStatefulWidget {
 
 class _MainShellState extends ConsumerState<MainShell> {
   int _tabIndex = 0;
+  final Set<int> _visitedTabs = {0};
+
+  void _selectTab(int index) {
+    setState(() {
+      _tabIndex = index;
+      _visitedTabs.add(index);
+    });
+  }
 
   static const _titles = ['Vaani', 'Voices', 'Library'];
 
@@ -48,12 +56,12 @@ class _MainShellState extends ConsumerState<MainShell> {
 
     final tabs = [
       GenerateScreen(
-        onSwitchToVoicesTab: () => setState(() => _tabIndex = 1),
+        onSwitchToVoicesTab: () => _selectTab(1),
         onOpenPlayerSheet: _openPlayerSheet,
       ),
       const VoicesScreen(),
       LibraryScreen(
-        onRegenerateNavigate: () => setState(() => _tabIndex = 0),
+        onRegenerateNavigate: () => _selectTab(0),
       ),
     ];
 
@@ -96,13 +104,16 @@ class _MainShellState extends ConsumerState<MainShell> {
       body: IndexedStack(
         index: _tabIndex,
         children: [
-          for (final tab in tabs) RepaintBoundary(child: tab),
+          for (var i = 0; i < tabs.length; i++)
+            _visitedTabs.contains(i)
+                ? RepaintBoundary(child: tabs[i])
+                : const SizedBox.shrink(),
         ],
       ),
       bottomBar: AppGlass.tabBar(
         context: context,
         selectedIndex: _tabIndex,
-        onTabSelected: (index) => setState(() => _tabIndex = index),
+        onTabSelected: _selectTab,
         bottomAccessoryHeight: hasClip ? 64 : null,
         bottomAccessory: hasClip
             ? _MiniPlayerPill(
