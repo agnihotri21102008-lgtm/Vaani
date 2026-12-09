@@ -79,6 +79,7 @@ class _MainShellState extends ConsumerState<MainShell> {
         ),
       ),
       appBar: AppGlass.appBar(
+        key: ValueKey('main_appbar_$_tabIndex'),
         context: context,
         centerTitle: false,
         title: Text(

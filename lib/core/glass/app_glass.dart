@@ -288,6 +288,7 @@ abstract final class AppGlass {
 
   /// Top navigation bar (glass over content, solid when Glass is Off).
   static Widget appBar({
+    Key? key,
     required BuildContext context,
     Widget? title,
     Widget? leading,
@@ -308,6 +309,7 @@ abstract final class AppGlass {
 
     if (scope.isSolid) {
       return AppBar(
+        key: key,
         title: styledTitle,
         leading: leading,
         actions: actions,
@@ -322,6 +324,7 @@ abstract final class AppGlass {
     }
 
     return GlassAppBar(
+      key: key,
       title: styledTitle,
       leading: leading,
       actions: actions,
@@ -331,8 +334,10 @@ abstract final class AppGlass {
       surfaceStyle: GlassAppBarSurfaceStyle.fullBlur,
       automaticSurfaceVisibility: true,
       surfaceAppearanceExtent: 8.0,
-      backdropBlurSigma: 12.0,
-      backdropTint: VaaniColors.background(brightness).withValues(alpha: 0.86),
+      backdropBlurSigma: 14.0,
+      backdropTint: VaaniColors.background(brightness).withValues(
+        alpha: brightness == Brightness.dark ? 0.34 : 0.45,
+      ),
       bottom: bottom,
     );
   }
